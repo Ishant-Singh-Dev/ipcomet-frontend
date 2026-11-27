@@ -138,7 +138,7 @@ $ dig +short example.com AAAA
 </tbody></table></div>
 
 <h2>Why does IPv6 exist?</h2>
-<p>When IPv4 was designed in the early 1980s, 4.3 billion addresses looked like plenty. Then phones, laptops, TVs and sensors arrived. The central pool of free IPv4 addresses ran out in 2011, and regional registries have since run low too. Providers cope by sharing a single public IPv4 address between many customers using carrier-grade NAT, and by trading existing blocks.</p>
+<p>When IPv4 was designed in the early 1980s, 4.3 billion addresses looked like plenty. Then phones, laptops, TVs and sensors arrived. The central pool of free IPv4 addresses ran out in 2011, and regional registries have since run low too. Providers cope by sharing a single public IPv4 address between many customers using carrier-grade NAT, and by trading existing blocks. A home router does the same kind of sharing, which is why a game server or camera at home usually needs <a href="/learn/what-is-port-forwarding">port forwarding</a> before anyone on the internet can reach it.</p>
 <p>IPv6 solves the shortage outright. It also simplifies routing, removes the need for most address translation and was designed with modern networking in mind.</p>
 
 <h2>Are IPv4 and IPv6 compatible?</h2>
@@ -472,7 +472,7 @@ $ dig +short example.com AAAA
 <p>A separate problem is a <strong>DNS leak</strong>, where your lookups go to your internet provider's resolver instead of the VPN's, revealing the sites you visit. A WebRTC test does not check for this. Use a dedicated DNS leak test that generates unique test hostnames, and make sure your VPN app's DNS protection is enabled. Also confirm your VPN covers IPv6, as explained in <a href="/learn/ipv4-vs-ipv6">IPv4 vs IPv6</a>.</p>
 
 <h2>Is WebRTC bad?</h2>
-<p>No. It makes video calls and voice chat in the browser possible. The risk only matters if you rely on a VPN or proxy to hide your address. See <a href="/learn/how-to-hide-your-ip-address">how to hide your IP address</a> for the options and how to test them, or <a href="/learn/how-to-change-your-ip-address">how to change your IP address</a> if you only need a new one.</p>
+<p>No. It makes video calls and voice chat in the browser possible. The risk only matters if you rely on a VPN or proxy to hide your address. See <a href="/learn/how-to-hide-your-ip-address">how to hide your IP address</a> for the options and how to test them, or <a href="/learn/how-to-change-your-ip-address">how to change your IP address</a> if you only need a new one. If you use a proxy, <a href="/learn/how-to-check-if-a-proxy-is-working">check that the proxy is working</a> as well as running the WebRTC test, because the two checks look at different traffic.</p>
 
 <h2>Sources and further reading</h2>
 <ul><li><a href="https://www.rfc-editor.org/rfc/rfc8445.html" rel="noopener">RFC 8445: Interactive Connectivity Establishment (ICE) (IETF)</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc8489.html" rel="noopener">RFC 8489: Session Traversal Utilities for NAT (STUN) (IETF)</a></li><li><a href="https://developer.mozilla.org/en-US/docs/Web/API/WebRTC_API" rel="noopener">MDN: WebRTC API</a></li></ul>
