@@ -222,7 +222,7 @@ export function privacyPage(origin: string, loc: Locale = "en"): Rendered {
   return {
     id: "privacy",
     title: "Privacy Policy",
-    description: "ipcomet does not store your IP address or show ads, and uses Google Analytics cookies only if you accept. Here is exactly what happens to your data.",
+    description: "ipcomet does not store your IP address or show third-party ads, and uses Google Analytics cookies only if you accept. Here is what happens to your data.",
     path: "/privacy",
     body: `<section class="phead"><p class="crumbs"><a href="/">Home</a> / Privacy</p><h1>Privacy</h1><p class="lead">The short version: we show you your own information and forget it.</p></section>
 <div class="prose" style="padding-bottom:30px">
@@ -230,7 +230,7 @@ export function privacyPage(origin: string, loc: Locale = "en"): Rendered {
 <p>Your IP address is read from the incoming request so it can be shown back to you. Our code does not write it to a database, a log or any storage, and it is never sold or shared for advertising.</p>
 <h2>Cookies and analytics</h2>
 <p>By default we set no cookies and store nothing in your browser except, once you answer the banner, a note of your choice. If you click <strong>Accept</strong>, we load Google Analytics (from Google LLC) to count visits. It sets cookies, called <code>_ga</code> and <code>_ga_</code> followed by an identifier, to tell one visit from another, and it sends Google the page you viewed, your browser and device type, your approximate location and how you arrived. We cut everything after the question mark off the page address first, so addresses you look up are not sent, and we turn off Google signals and ad personalization. Google Analytics 4 does not store IP addresses, and the data is kept for 14 months.</p>
-<p>If you click <strong>Decline</strong>, or your browser sends a Global Privacy Control signal, Google Analytics is never loaded and nothing is sent to Google. You can change your choice at any time with the &ldquo;Analytics choices&rdquo; link at the bottom of every page. We never use advertising scripts.</p>
+<p>If you click <strong>Decline</strong>, or your browser sends a Global Privacy Control signal, Google Analytics is never loaded and nothing is sent to Google. You can change your choice at any time with the &ldquo;Analytics choices&rdquo; link at the bottom of every page. We never use advertising scripts. The IP lookup and proxy checker pages show an ad for BuyProxy, our own proxy service. Its image is served from ipcomet.com, so seeing it sends nothing to BuyProxy; only clicking it takes you to buyproxy.org.</p>
 <h2>Hosting</h2>
 <p>This site runs on Cloudflare Workers. Cloudflare processes every request as our hosting provider and handles it under its own privacy policy. We also use Cloudflare's rate limiting to stop abuse of the heavier tools, which uses your connection's address only to count recent requests.</p>
 <h2>Third-party services</h2>
@@ -279,7 +279,7 @@ export function aboutPage(origin: string, loc: Locale = "en"): Rendered {
   return {
     id: "about",
     title: "About ipcomet: How Our Tools Work",
-    description: "How each ipcomet network tool works, where its data comes from and how accurate it is. Free, with no ads and analytics only if you accept.",
+    description: "How each ipcomet network tool works, where its data comes from and how accurate it is. Free, with no third-party ads and analytics only if you accept.",
     path: "/about",
     body: `<section class="phead"><p class="crumbs"><a href="/">Home</a> / About</p><h1>About ipcomet</h1><p class="lead">ipcomet is a free set of network tools and plain-English guides. It runs on Cloudflare Workers, and the site's own code keeps no record of who uses it.</p><p class="meta">Built and maintained by ${esc(AUTHOR)}.</p></section>
 <div class="prose" style="padding-bottom:30px">
@@ -298,7 +298,7 @@ export function aboutPage(origin: string, loc: Locale = "en"): Rendered {
 <h2>How do I get in touch?</h2>
 <p>Write to <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a>. Corrections to a guide, a translation that reads wrong, a tool giving an odd result or a question about how something works are all welcome, and corrections to the translated pages are especially useful. You can also open an issue on <a href="https://github.com/Ishant-Singh-Dev/ipcomet-frontend" rel="noopener">GitHub</a>.</p>
 <h2>Privacy</h2>
-<p>There are no ads, and our code does not store or log visitor IP addresses. The only cookies come from optional Google Analytics, which loads only if you accept it in the banner. The <a href="/privacy">privacy page</a> explains that choice and lists every third-party service a tool contacts.</p>
+<p>There are no third-party ads. The IP lookup and proxy checker pages show one ad for BuyProxy, our own proxy service, and its image is served from ipcomet.com. Our code does not store or log visitor IP addresses. The only cookies come from optional Google Analytics, which loads only if you accept it in the banner. The <a href="/privacy">privacy page</a> explains that choice and lists every third-party service a tool contacts.</p>
 </div>`,
     jsonLd: [
       {

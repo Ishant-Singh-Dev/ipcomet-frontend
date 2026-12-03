@@ -1923,7 +1923,7 @@ console.log(ip);</code></pre>
 <p>Smaller and older tools are a mixed bag, and some free proxy and IP lists remain genuinely unpleasant. Judge the page in front of you rather than the category.</p>
 
 <h2>Where does ipcomet sit?</h2>
-<p>This is our own site, so treat what follows as disclosure rather than a recommendation. ipcomet shows no advertising, asks for no account, and our code does not store or log visitor IP addresses; analytics load only if you accept the banner, and the <a href="/privacy">privacy page</a> lists every third-party service each tool contacts. Pages are pre-rendered and served from the edge, which is where the low request count comes from.</p>
+<p>This is our own site, so treat what follows as disclosure rather than a recommendation. ipcomet shows no third-party advertising and asks for no account, though the IP lookup and proxy checker pages show one ad for BuyProxy, our own proxy service. Our code does not store or log visitor IP addresses; analytics load only if you accept the banner, and the <a href="/privacy">privacy page</a> lists every third-party service each tool contacts. Pages are pre-rendered and served from the edge, which is where the low request count comes from.</p>
 <p>What we do not have is the authority those larger sites have earned over a decade, or an interactive map. If you want to see your approximate position plotted, they do that better. If you want a fast answer and a set of <a href="/learn">tools</a> that explain their own limits, that is what this site is built for.</p>
 
 <h2>How to check any of this for yourself</h2>

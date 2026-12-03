@@ -173,6 +173,34 @@ export function homeJsonLd(origin: string, loc: Locale = "en"): unknown[] {
 
 const ui = (html: string) => `<div class="tool-ui">${html}</div>`;
 
+/*
+ * BuyProxy banner: our own proxy service, shown below the tool on the IP lookup and proxy checker pages in every
+ * language. The images live in static/bp/v1/ and are cached for a year, so a new set goes in a new folder (v2)
+ * instead of overwriting these. The sizes switch at the same widths here, in the preload links and in the .bp CSS.
+ */
+const BP_PAGES = new Set(["lookup", "proxy-checker"]);
+const BP_DIR = "/bp/v1";
+const BP_SIZES = [
+  { kind: "desktop", media: "(min-width:1024px)", w: 2080, h: 260 },
+  { kind: "tablet", media: "(min-width:720px) and (max-width:1023.98px)", w: 1600, h: 320 },
+  { kind: "phone", media: "(max-width:719.98px)", w: 1080, h: 540 },
+] as const;
+const BP_ALT = "BuyProxy: residential proxies at $0.99/GB, or $0.40/GB when you buy 1 TB or more. Get started at buyproxy.org.";
+const bpSrc = (kind: string, loc: Locale) => `${BP_DIR}/${kind}-${loc}.webp`;
+
+/** Preload links so the banner image downloads with the page; each one loads only at its own screen width. */
+export function bpPreload(id: string, loc: Locale): string {
+  if (!BP_PAGES.has(id)) return "";
+  return BP_SIZES.map((s) => `<link rel="preload" as="image" href="${bpSrc(s.kind, loc)}" media="${s.media}">`).join("\n");
+}
+
+function bpBanner(id: string, loc: Locale, lt: Tr): string {
+  if (!BP_PAGES.has(id)) return "";
+  const [d, tab, p] = BP_SIZES;
+  const href = `https://www.buyproxy.org/residential-proxies?utm_source=ipcomet&utm_medium=banner&utm_campaign=${id}&utm_content=${loc}`;
+  return `<aside class="bp"><p class="bpl">${esc(lt("Sponsored: BuyProxy, our own proxy service"))}</p><a href="${esc(href)}" rel="sponsored noopener" target="_blank"><picture><source media="${d.media}" srcset="${bpSrc(d.kind, loc)}" width="${d.w}" height="${d.h}"><source media="${tab.media}" srcset="${bpSrc(tab.kind, loc)}" width="${tab.w}" height="${tab.h}"><img src="${bpSrc(p.kind, loc)}" width="${p.w}" height="${p.h}" alt="${esc(lt(BP_ALT))}" decoding="async"></picture></a></aside>`;
+}
+
 function lookupUi(lt: Tr): string {
   return ui(`<form class="row" id="f" autocomplete="off"><input id="q" name="q" placeholder="${esc(lt("8.8.8.8 or example.com"))}" aria-label="${esc(lt("IP address or domain"))}" inputmode="url" autocapitalize="off" spellcheck="false" required><button class="btn pri" type="submit">${esc(lt("Look up"))}</button></form>
 <div class="chips"><button class="chip" type="button" data-fill="1.1.1.1">1.1.1.1</button><button class="chip" type="button" data-fill="8.8.8.8">8.8.8.8</button><button class="chip" type="button" data-fill="github.com">github.com</button><button class="chip" type="button" id="mine">${esc(lt("My IP"))}</button></div>
@@ -458,7 +486,7 @@ export function toolCopy(id: string, loc: Locale) {
   };
 }
 
-export function toolPage(id: string, origin: string, ctx: ToolPageContext = {}, loc: Locale = "en"): { body: string; jsonLd: unknown[] } {
+export function toolPage(id: string, origin: string, ctx: ToolPageContext = {}, loc: Locale = "en"): { body: string; jsonLd: unknown[]; head: string } {
   const tool = toolById(id);
   if (!tool) throw new Error(`Unknown tool: ${id}`);
   const lt = translator(loc);
@@ -500,6 +528,7 @@ export function toolPage(id: string, origin: string, ctx: ToolPageContext = {}, 
   // The speed test leads with the test itself; its heading sits inside the panel.
   const body = `${id === "speed" ? "" : toolHeader(copy.h1, copy.lead, copy.meta.name, loc)}
 ${uis[id]?.() ?? ""}
+${bpBanner(id, loc, lt)}
 <section class="sec"><div class="prose"><h2>${esc(lt("About {name}", { name: copy.meta.name }))}</h2><p>${esc(copy.about)}</p>${copy.more}</div></section>
 ${faqSection(copy.faq, undefined, loc)}
 ${guides.length ? `<section class="sec"><h2>${esc(lt("Related guides"))}</h2>${articleCards(guides.map((g) => g.slug), false, loc)}</section>` : ""}
@@ -512,6 +541,7 @@ ${guides.length ? `<section class="sec"><h2>${esc(lt("Related guides"))}</h2>${a
       faqJsonLd(copy.faq),
       breadcrumbJsonLd(origin, [[lt("Home"), lp("/")], [copy.meta.name, lp(tool.path)]]),
     ],
+    head: bpPreload(id, loc),
   };
 }
 

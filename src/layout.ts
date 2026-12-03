@@ -149,6 +149,13 @@ h3{font-size:1.15rem;letter-spacing:-.02em;margin:0 0 6px}
 .kv dt{color:var(--mut);flex:none}
 .kv dd{margin:0;text-align:right;font-weight:500;word-break:break-word;min-width:0;white-space:pre-line}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px 22px}
+.bp{max-width:560px;margin:16px auto 40px}
+.bpl{margin:0 0 8px;font-size:12px;color:var(--mut)}
+.bp a{display:block;overflow:hidden;border:1px solid var(--line);border-radius:16px;background:#eceef2;transition:border-color .15s}
+.bp a:hover{border-color:var(--ink)}
+.bp img{display:block;width:100%;height:auto;aspect-ratio:2/1}
+@media(min-width:720px){.bp{max-width:none}.bp img{aspect-ratio:5/1}}
+@media(min-width:1024px){.bp img{aspect-ratio:8/1}}
 .card h3{margin-top:0}
 .mono{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:14px}
 
@@ -312,6 +319,7 @@ footer p{margin:0 0 8px;color:var(--mut)}
 .copy{margin-top:34px;padding-top:20px;border-top:1px dashed var(--dash);color:var(--mut)}
 
 .dlang .mega{left:auto;right:0;width:min(250px,92vw);grid-template-columns:1fr}
+.dnav .mega{left:auto;right:0}
 .mega a[aria-current=true]{background:var(--soft)}
 .langrow{display:flex;gap:6px 18px;flex-wrap:wrap;margin:26px 0 0;padding-top:18px;border-top:1px dashed var(--dash)}
 .langrow a[aria-current=true]{font-weight:700;text-decoration:underline}
@@ -345,6 +353,8 @@ export interface PageOptions {
   locale?: Locale;
   /** Languages this exact page exists in. Drives hreflang and the language switcher. Omit for English-only pages. */
   altLocales?: Locale[];
+  /** Extra tags for <head>, such as preload links. */
+  head?: string;
 }
 
 export const jsonLdScripts = (items: unknown[] = []) =>
@@ -420,6 +430,7 @@ ${alternates}
 <link rel="icon" href="/favicon-96.png" type="image/png" sizes="96x96">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+${o.head ?? ""}
 <meta property="og:site_name" content="${BRAND}">
 <meta property="og:type" content="${o.ogType ?? "website"}">
 <meta property="og:locale" content="${meta.ogLocale}">
@@ -452,7 +463,7 @@ ${aiNote}
 <div><a class="logo" href="${lp("/")}">${LOGO}</a><p style="margin-top:12px">${esc(lt("Fast, private network tools. Find your IP address, look up DNS and WHOIS records, test your speed and more."))}</p></div>
 <div><h4>${esc(lt("Tools"))}</h4><ul>${footerTools}</ul></div>
 <div><h4>${esc(lt("Learn"))}</h4><ul>${footerLearn}<li><a href="/learn"><b>${esc(lt("All articles →"))}</b></a></li></ul></div>
-<div><h4>${esc(lt("About"))}</h4><ul><li><a href="${lp("/about")}">${esc(lt("About and methodology"))}</a></li><li><a href="/developers"${loc === "en" ? "" : ' hreflang="en" lang="en"'}>Free IP API</a></li><li><a href="${lp("/privacy")}">${esc(lt("Privacy"))}</a></li><li><a href="/sitemap.xml">${esc(lt("Sitemap"))}</a></li><li><a href="https://github.com/Ishant-Singh-Dev/ipcomet-frontend" rel="noopener">GitHub</a></li><li><a href="mailto:${CONTACT_EMAIL}">${esc(lt("Contact"))}</a></li><li><button type="button" class="linkbtn" data-consent="open">${esc(lt("Analytics choices"))}</button></li></ul><p style="margin-top:14px">${esc(lt("No ads. Analytics only if you accept."))}</p></div>
+<div><h4>${esc(lt("About"))}</h4><ul><li><a href="${lp("/about")}">${esc(lt("About and methodology"))}</a></li><li><a href="/developers"${loc === "en" ? "" : ' hreflang="en" lang="en"'}>Free IP API</a></li><li><a href="${lp("/privacy")}">${esc(lt("Privacy"))}</a></li><li><a href="/sitemap.xml">${esc(lt("Sitemap"))}</a></li><li><a href="https://github.com/Ishant-Singh-Dev/ipcomet-frontend" rel="noopener">GitHub</a></li><li><a href="mailto:${CONTACT_EMAIL}">${esc(lt("Contact"))}</a></li><li><button type="button" class="linkbtn" data-consent="open">${esc(lt("Analytics choices"))}</button></li></ul><p style="margin-top:14px">${esc(lt("No third-party ads. Analytics only if you accept."))}</p></div>
 </div>
 ${footerLangs}
 <p class="copy">${esc(lt("© {year} ipcomet. Served from the Cloudflare network, close to you.", { year: new Date().getUTCFullYear() }))}</p>

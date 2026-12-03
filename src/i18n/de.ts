@@ -193,7 +193,9 @@ export const de: LocaleData = {
       "Für {q} wurde kein PTR-Eintrag gefunden. Der Inhaber hat keinen Reverse-Namen gesetzt, was bei Heimanschlüssen üblich ist.",
     "No VPN or hosting signs found. Residential proxies and some VPNs cannot be detected from public data.":
       "Keine Hinweise auf VPN oder Hosting gefunden. Private Proxys und manche VPNs lassen sich anhand öffentlicher Daten nicht erkennen.",
-    "No ads. Analytics only if you accept.": "Keine Werbung. Analyse nur mit Ihrer Zustimmung.",
+    "No third-party ads. Analytics only if you accept.": "Keine Werbung von Dritten. Analyse nur mit Ihrer Zustimmung.",
+    "Sponsored: BuyProxy, our own proxy service": "Anzeige: BuyProxy, unser eigener Proxy-Dienst",
+    "BuyProxy: residential proxies at $0.99/GB, or $0.40/GB when you buy 1 TB or more. Get started at buyproxy.org.": "BuyProxy: Residential Proxies ab $0.99/GB, ab 1 TB Kaufvolumen $0.40/GB. Jetzt starten auf buyproxy.org.",
     "No answer": "Keine Antwort",
     "No credentials needed": "Keine Zugangsdaten nötig",
     "No registration record found for that IP.": "Für diese IP wurde kein Registrierungseintrag gefunden.",
@@ -1267,14 +1269,14 @@ export const de: LocaleData = {
       },
       {
         q: "Speichert ipcomet meine IP-Adresse?",
-        a: "Nein. Unser Code speichert, protokolliert oder verkauft Ihre IP-Adresse nicht, und es gibt keine Werbung. Die Seite liest Ihre IP aus der Anfrage, zeigt sie Ihnen an und vergisst sie. Wenn Sie das optionale Analyse-Banner annehmen, zählt Google Analytics Besuche mithilfe von Cookies und erfasst die Seiten, die Sie aufrufen, aber nicht die Adressen, die Sie nachschlagen; lehnen Sie ab, wird nichts gesetzt. Alle Details finden Sie auf der Datenschutzseite.",
+        a: "Nein. Unser Code speichert, protokolliert oder verkauft Ihre IP-Adresse nicht, und es gibt keine Werbung von Dritten. Die Seite liest Ihre IP aus der Anfrage, zeigt sie Ihnen an und vergisst sie. Wenn Sie das optionale Analyse-Banner annehmen, zählt Google Analytics Besuche mithilfe von Cookies und erfasst die Seiten, die Sie aufrufen, aber nicht die Adressen, die Sie nachschlagen; lehnen Sie ab, wird nichts gesetzt. Alle Details finden Sie auf der Datenschutzseite.",
       },
     ],
   },
 
   about: {
     title: "Über ipcomet: So funktionieren unsere Tools",
-    description: "Wie jedes ipcomet-Netzwerk-Tool funktioniert, woher die Daten stammen und wie genau sie sind. Kostenlos, ohne Werbung; Analyse nur mit Ihrer Zustimmung.",
+    description: "Wie jedes ipcomet-Netzwerk-Tool funktioniert, woher die Daten stammen und wie genau sie sind. Kostenlos, ohne Werbung von Dritten; Analyse nur mit Zustimmung.",
     h1: "Über ipcomet",
     lead: "ipcomet ist eine kostenlose Sammlung von Netzwerk-Tools und leicht verständlichen Ratgebern. Es läuft auf Cloudflare Workers, und der eigene Code der Website führt keine Aufzeichnung darüber, wer es nutzt.",
     sources: [
@@ -1303,19 +1305,19 @@ export const de: LocaleData = {
 <h2>Wie können Sie uns erreichen?</h2>
 <p>Schreiben Sie an <a href="mailto:hello@ipcomet.com">hello@ipcomet.com</a>. Korrekturen an einem Ratgeber, eine Übersetzung, die falsch klingt, ein Werkzeug mit einem seltsamen Ergebnis oder Fragen zur Funktionsweise sind willkommen. Korrekturen an den übersetzten Seiten helfen besonders, da sie mit Hilfe von KI entstanden sind.</p>
 <h2>Datenschutz</h2>
-<p>Es gibt keine Werbung, und unser Code speichert oder protokolliert keine IP-Adressen von Besuchern. Die einzigen Cookies stammen von dem optionalen Google Analytics, das nur geladen wird, wenn Sie es im Banner akzeptieren. Die <a href="/de/privacy">Datenschutzseite</a> erklärt diese Wahl und listet jeden Drittdienst auf, den ein Tool kontaktiert.</p>`,
+<p>Es gibt keine Werbung von Dritten. Die Seiten IP-Abfrage und Proxy-Checker zeigen eine Anzeige für BuyProxy, unseren eigenen Proxy-Dienst; das Bild kommt von ipcomet.com. Unser Code speichert oder protokolliert keine IP-Adressen von Besuchern. Die einzigen Cookies stammen von dem optionalen Google Analytics, das nur geladen wird, wenn Sie es im Banner akzeptieren. Die <a href="/de/privacy">Datenschutzseite</a> erklärt diese Wahl und listet jeden Drittdienst auf, den ein Tool kontaktiert.</p>`,
   },
 
   privacy: {
     title: "Datenschutzerklärung",
-    description: "ipcomet speichert Ihre IP nicht, zeigt keine Werbung und nutzt Google Analytics nur, wenn Sie zustimmen. So wird mit Ihren Daten umgegangen.",
+    description: "ipcomet speichert Ihre IP nicht, zeigt keine Werbung von Dritten und nutzt Google Analytics nur, wenn Sie zustimmen. So wird mit Ihren Daten umgegangen.",
     h1: "Datenschutz",
     lead: "Kurz gesagt: Wir zeigen Ihnen Ihre eigenen Informationen und vergessen sie wieder.",
     body: `<h2>Was wir mit Ihrer IP-Adresse tun</h2>
 <p>Ihre IP-Adresse wird aus der eingehenden Anfrage gelesen, damit sie Ihnen angezeigt werden kann. Unser Code schreibt sie in keine Datenbank, kein Log und keinen sonstigen Speicher, und sie wird weder verkauft noch für Werbung weitergegeben.</p>
 <h2>Cookies und Analyse</h2>
 <p>Standardmäßig setzen wir keine Cookies und speichern nichts in Ihrem Browser, außer, nachdem Sie das Banner beantwortet haben, einen Vermerk Ihrer Wahl. Wenn Sie auf <strong>Akzeptieren</strong> klicken, laden wir Google Analytics (von Google LLC), um Besuche zu zählen. Es setzt Cookies namens <code>_ga</code> und <code>_ga_</code> mit einer Kennung, um Besuche zu unterscheiden, und sendet Google die aufgerufene Seite, Browser- und Gerätetyp, Ihren ungefähren Standort und wie Sie auf die Seite gekommen sind. Vorher schneiden wir alles nach dem Fragezeichen aus der Seitenadresse ab, sodass nachgeschlagene Adressen nicht gesendet werden, und wir schalten Google-Signale und Anzeigenpersonalisierung ab. Google Analytics 4 speichert keine IP-Adressen, und die Daten werden 14 Monate aufbewahrt.</p>
-<p>Wenn Sie auf <strong>Ablehnen</strong> klicken oder Ihr Browser ein Global-Privacy-Control-Signal sendet, wird Google Analytics nie geladen und nichts an Google gesendet. Sie können Ihre Wahl jederzeit über den Link „Analyse-Einstellungen“ am Ende jeder Seite ändern. Wir verwenden niemals Werbe-Skripte.</p>
+<p>Wenn Sie auf <strong>Ablehnen</strong> klicken oder Ihr Browser ein Global-Privacy-Control-Signal sendet, wird Google Analytics nie geladen und nichts an Google gesendet. Sie können Ihre Wahl jederzeit über den Link „Analyse-Einstellungen“ am Ende jeder Seite ändern. Wir verwenden niemals Werbe-Skripte. Die Seiten IP-Abfrage und Proxy-Checker zeigen eine Anzeige für BuyProxy, unseren eigenen Proxy-Dienst. Das Bild kommt von ipcomet.com, daher wird beim Anzeigen nichts an BuyProxy gesendet; erst ein Klick führt Sie zu buyproxy.org.</p>
 <h2>Hosting</h2>
 <p>Diese Website läuft auf Cloudflare Workers. Cloudflare verarbeitet jede Anfrage als unser Hosting-Anbieter und behandelt sie nach eigener Datenschutzerklärung. Außerdem nutzen wir die Ratenbegrenzung von Cloudflare, um Missbrauch der aufwendigeren Tools zu verhindern. Sie verwendet die Adresse Ihrer Verbindung nur, um die jüngsten Anfragen zu zählen.</p>
 <h2>Drittdienste</h2>
