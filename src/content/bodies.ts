@@ -621,44 +621,97 @@ $ dig +short example.com AAAA
 `,
 
   "how-to-check-if-a-port-is-open": `
-<p>&ldquo;Is this port open?&rdquo; can mean two different things: is something <em>listening</em> on the port on your own computer, or can the <em>internet reach</em> it? You usually need to check both. Here is how.</p>
+<p>&ldquo;Is this port open?&rdquo; can mean two different things: is a program <em>listening</em> on the port on your own computer, or can the <em>internet reach</em> it? You usually need to check both. A port only works for visitors when a program listens on it, the computer's firewall lets traffic in, and your router passes the connection along.</p>
+<p>In brief: to test from outside, run an online port checker from the network you want to test. To see what is listening locally, use <code>netstat</code> or <code>Get-NetTCPConnection</code> on Windows, and <code>lsof</code> or <code>ss</code> on macOS and Linux. To test a connection to another machine, use <code>Test-NetConnection</code> on Windows or <code>nc -zv</code> on macOS and Linux.</p>
+
+<h2>Open, closed or filtered: what the result means</h2>
+<p>Every port check ends in one of three results, and each one points to a different fix. They come from how TCP answers a connection request. When nothing listens on a port, the host replies with a reset, and <a href="https://www.rfc-editor.org/rfc/rfc9293.html" rel="noopener">RFC 9293</a> (section 3.5.2) says a connection request with no matching connection is rejected that way. A firewall that drops the request sends nothing back at all.</p>
+<div class="tw"><table><tbody>
+<tr><th>Result</th><th>What happened</th><th>What it usually means</th></tr>
+<tr><td>Open</td><td>The connection was accepted</td><td>A program is listening and nothing blocks the path</td></tr>
+<tr><td>Closed (connection refused)</td><td>The host answered with a reset</td><td>The host is reachable, but no program listens on that port, or a firewall rule rejected the connection</td></tr>
+<tr><td>Filtered (no response, timed out)</td><td>No answer before the time limit</td><td>A firewall or router dropped the request on the way</td></tr>
+</tbody></table></div>
+<p>Nmap uses the same words. Its manual defines filtered as a port where packet filtering stops its probes from reaching the port, so it cannot tell whether the port is open (<a href="https://nmap.org/book/man-port-scanning-basics.html" rel="noopener">Nmap port scanning basics</a>).</p>
 
 <h2>Method 1: Check from the internet with an online tool</h2>
-<p>This answers the question that matters for port forwarding. Open our <a href="/port">port checker</a>, type the port number and press Check. It connects to your public IP address and reports:</p>
+<p>An online check tells you whether the internet can reach a port on your public IP address, which is the question that matters for port forwarding, game servers and remote access. Open our <a href="/port">port checker</a>, type the port number and press Check. The server tries a TCP connection to the public IP address your request came from and reports Open, Closed or No response.</p>
+<p>A few details matter when you read the result:</p>
 <ul>
-<li><strong>Open.</strong> Something accepted the connection.</li>
-<li><strong>Closed.</strong> The connection was refused, so nothing is listening or a firewall rejected it.</li>
-<li><strong>No response.</strong> The request timed out, which usually means a firewall is silently dropping traffic.</li>
+<li>It tests TCP ports from 1 to 65535. It cannot test UDP, and it cannot test port 25, because Cloudflare Workers, where ipcomet runs, prohibit connections to that port (<a href="https://developers.cloudflare.com/workers/runtime-apis/tcp-sockets/" rel="noopener">Cloudflare TCP sockets docs</a>).</li>
+<li>It waits 4 seconds. If nothing answers by then, it reports No response.</li>
+<li>It tests the address it sees. Turn off any VPN or proxy first, or you will be testing the VPN server instead of your own connection. Our <a href="/">IP checker</a> shows which address websites see.</li>
+<li>It always tests the public address your request came from, so it cannot test a private address such as 192.168.1.50.</li>
+<li>If you connect over IPv6, it tests your IPv6 address. There is no NAT on IPv6, so port forwarding does not apply. RFC 6092 recommends that home routers filter unsolicited inbound IPv6 connections, so you allow the port in the router's IPv6 firewall settings instead (<a href="https://www.rfc-editor.org/rfc/rfc6092.html" rel="noopener">RFC 6092</a>).</li>
 </ul>
+<h3>What our test showed</h3>
+<p>On 4 December 2026 we checked ports 443 and 22 from the connection we write these guides on, with no port forwarding set up. Both came back as No response after the full 4 seconds. That is what a router or firewall shows from outside when it drops connections nobody asked for. A port only shows as Open once a program listens on it and the router forwards the port to that machine.</p>
 
 <h2>Method 2: Windows</h2>
-<p>To see whether your PC is listening on a port, open Command Prompt and run:</p>
-<p><code>netstat -ano | findstr :8080</code></p>
-<p>A line with <code>LISTENING</code> means a program is waiting on that port. To test a connection to another machine, use PowerShell:</p>
+<p>On Windows, <code>netstat</code> or <code>Get-NetTCPConnection</code> shows what is listening on your own PC, and <code>Test-NetConnection</code> tests a port on another machine.</p>
+<p>To see whether your PC listens on port 8080, open Command Prompt and run:</p>
+<p><code>netstat -ano | findstr LISTENING | findstr :8080</code></p>
+<p>Any line it prints means a program is waiting on that port. The first filter keeps listening ports only, so outgoing connections to port 8080 on other machines are left out. The <code>-a</code> option lists listening ports, <code>-n</code> shows numbers instead of names, and <code>-o</code> adds the process ID of the program (<a href="https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/netstat" rel="noopener">Microsoft netstat reference</a>). Match that process ID in Task Manager's Details tab to see which program it is.</p>
+<p>PowerShell gives the same answer with a cleaner output:</p>
+<p><code>Get-NetTCPConnection -LocalPort 8080 -State Listen</code></p>
+<p>The OwningProcess column holds the process ID (<a href="https://learn.microsoft.com/en-us/powershell/module/nettcpip/get-nettcpconnection" rel="noopener">Get-NetTCPConnection reference</a>).</p>
+<p>To test a port on another machine, use:</p>
 <p><code>Test-NetConnection -ComputerName 192.168.1.50 -Port 443</code></p>
+<p>Look for <code>TcpTestSucceeded : True</code>. False means the connection was refused or timed out. Test-NetConnection only tests TCP ports (<a href="https://learn.microsoft.com/en-us/powershell/module/nettcpip/test-netconnection" rel="noopener">Test-NetConnection reference</a>). Older guides suggest <code>telnet</code> for the same job, but Windows has to have the Telnet client installed before that command runs (<a href="https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/telnet" rel="noopener">Microsoft telnet reference</a>).</p>
 <p>Not sure which port a service uses? Our <a href="/learn/common-ports-list">common ports list</a> has the standard numbers.</p>
-<p>Look for <code>TcpTestSucceeded : True</code>.</p>
 
 <h2>Method 3: macOS and Linux</h2>
+<p>On a Mac or Linux machine, <code>lsof</code> or <code>ss</code> lists listening ports, and <code>nc</code> (netcat) tests a port on another machine.</p>
 <ul>
-<li><strong>What is listening locally:</strong> <code>sudo lsof -iTCP -sTCP:LISTEN -P</code> or <code>ss -ltnp</code>.</li>
-<li><strong>Connect to a remote port:</strong> <code>nc -zv example.com 443</code> prints whether the connection succeeded.</li>
+<li>What is listening locally: <code>sudo lsof -nP -iTCP -sTCP:LISTEN</code> works on both. The <code>-iTCP -sTCP:LISTEN</code> pair limits the list to TCP ports in the listening state, and <code>-P</code> keeps port numbers as numbers (<a href="https://man7.org/linux/man-pages/man8/lsof.8.html" rel="noopener">lsof manual</a>).</li>
+<li>On Linux, <code>sudo ss -ltnp</code> does the same: <code>-l</code> for listening sockets, <code>-t</code> for TCP, <code>-n</code> to skip name lookups and <code>-p</code> for the process. Use <code>-lunp</code> for UDP (<a href="https://man7.org/linux/man-pages/man8/ss.8.html" rel="noopener">ss manual</a>).</li>
+<li>To test another machine: <code>nc -zv -w 5 example.com 443</code>. The <code>-z</code> option checks for a listener without sending data, <code>-v</code> prints the result, and <code>-w 5</code> sets a 5-second timeout (<a href="https://man.openbsd.org/nc.1" rel="noopener">nc manual</a>). The nc that ships with macOS takes its connection timeout from <code>-G</code> instead, so use <code>nc -zv -G 5 example.com 443</code> there.</li>
 </ul>
+<h3>What nc printed in our test</h3>
+<p>We ran nc on macOS 26.7.1 on 4 December 2026 against three ports, one for each result in the table above:</p>
+<ul>
+<li>Port 443 on ipcomet.com: <code>Connection to ipcomet.com port 443 [tcp/https] succeeded!</code> (open).</li>
+<li>Port 9 on the Mac itself, where nothing listens: <code>Connection refused</code> straight away (closed).</li>
+<li>Port 81 on ipcomet.com, with <code>-G 5</code>: <code>Operation timed out</code> twice, after 10 seconds in all, because nc tried both of the site's IPv4 addresses for 5 seconds each (filtered).</li>
+</ul>
+<p>A refusal answers fast because the host sends a reset. A timeout takes as long as the limit you set, because nothing ever comes back.</p>
+<h2>How to test a UDP port</h2>
+<p>UDP ports are harder to confirm, because UDP has no connection handshake (<a href="https://www.rfc-editor.org/rfc/rfc768.html" rel="noopener">RFC 768</a>). A host that gets a UDP packet for a port with no listener should answer with an ICMP Port Unreachable message (<a href="https://www.rfc-editor.org/rfc/rfc1122.html" rel="noopener">RFC 1122</a>, section 4.1.3.1). That reply is the only clear sign of a closed port, and a reply from the service itself is the only clear sign of an open one. An open port often stays silent when it gets a packet it does not understand, and so does a firewall that drops the packet. Nmap reports a UDP port with no reply as <code>open|filtered</code> for that reason (<a href="https://nmap.org/book/man-port-scanning-techniques.html" rel="noopener">Nmap scan techniques</a>). Netcat's <code>-zu</code> check tells you even less. With <code>-z</code> it sends no data, and when we ran <code>nc -zuv -w 3 127.0.0.1 9</code> on macOS on 4 December 2026 it printed <code>succeeded</code> for UDP port 9 on the Mac itself, where nothing listens. The most reliable test is a real request from the program that uses the port, such as a game client or a DNS query.</p>
 
 <h2>Method 4: Scan with Nmap</h2>
-<p><code>nmap -p 22,80,443 192.168.1.50</code> reports each port as open, closed or filtered. Only scan machines you own or have permission to test, because scanning other people's systems can be against the law or a provider's terms.</p>
+<p>Nmap checks many ports in one run and labels each one. <code>nmap -p 22,80,443 192.168.1.50</code> reports each port as open, closed or filtered, and <code>sudo nmap -sU -p 53 192.168.1.50</code> checks a UDP port. Nmap knows six states in total: open, closed, filtered, unfiltered, open|filtered and closed|filtered (<a href="https://nmap.org/book/man-port-scanning-basics.html" rel="noopener">Nmap port scanning basics</a>). Only scan machines you own or have permission to test, because scanning other people's systems can break the law or a provider's terms.</p>
 
 <h2>Why is a port closed when it should be open?</h2>
+<p>Work through the path from the program outwards.</p>
 <ol>
-<li>Make sure the program is running and listening on the right port, and on the right address. A service bound to <code>127.0.0.1</code> is not reachable from other machines.</li>
-<li>Allow the port in the computer's firewall.</li>
-<li>Forward the port on your router to the device's private address. See <a href="/learn/what-is-port-forwarding">what port forwarding is</a>.</li>
-<li>Check whether your provider uses carrier-grade NAT. If your router's WAN address differs from the address on our <a href="/">IP checker</a>, inbound connections cannot reach you.</li>
-<li>Remember that UDP services cannot be confirmed the same way, because UDP has no connection handshake.</li>
+<li>Make sure the program is running and listening on the right port and the right address. Check with the local commands above. A service bound to <code>127.0.0.1</code> only accepts connections from the same machine, so other devices get Closed.</li>
+<li>Allow the port in the computer's firewall. A blocked port usually shows as No response from outside.</li>
+<li>Forward the port on your router to the device's private address. Without a forwarding rule the router drops the connection. See <a href="/learn/what-is-port-forwarding">what port forwarding is</a>, and <a href="/learn/find-router-ip-address">find your router's IP address</a> to open its settings.</li>
+<li>Check for carrier-grade NAT. If the WAN address on your router's status page falls between 100.64.0.0 and 100.127.255.255 (the shared range in <a href="https://www.rfc-editor.org/rfc/rfc6598.html" rel="noopener">RFC 6598</a>), your provider puts a NAT of its own between you and the internet, and inbound connections usually cannot reach you. Our guide to <a href="/learn/what-is-cgnat">CGNAT</a> covers the options.</li>
+<li>Look for a second router. If the WAN address is a private one such as 192.168.x.x, or differs from the address on our <a href="/">IP checker</a> without being in that shared range, another router sits in front of yours. Two routers in a row (double NAT) need a forwarding rule on both, or one of them in bridge mode. <a href="/learn/what-is-nat">What is NAT</a> explains why.</li>
+<li>Remember UDP. A UDP service can work fine while TCP-only checks such as ours cannot see it at all, and Nmap can only report it as open|filtered.</li>
 </ol>
 
+<h2>Which port numbers can you check?</h2>
+<p>Port numbers run from 0 to 65535, because TCP and UDP store the port in a 16-bit field (<a href="https://www.rfc-editor.org/rfc/rfc6335.html" rel="noopener">RFC 6335</a>). IANA splits them into three ranges:</p>
+<div class="tw"><table><tbody>
+<tr><th>Range</th><th>Name</th><th>Used for</th></tr>
+<tr><td>0 to 1023</td><td>System (well-known) ports</td><td>Standard services such as SSH (22), HTTP (80) and HTTPS (443)</td></tr>
+<tr><td>1024 to 49151</td><td>User (registered) ports</td><td>Services registered with IANA, such as MySQL (3306) and PostgreSQL (5432)</td></tr>
+<tr><td>49152 to 65535</td><td>Dynamic (private or ephemeral) ports</td><td>Never assigned by IANA, also called ephemeral ports</td></tr>
+</tbody></table></div>
+<p>The <a href="https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml" rel="noopener">IANA port number registry</a> lists every assignment, and our <a href="/learn/common-ports-list">common ports list</a> has the ones you are most likely to need.</p>
+
+<h2>Frequently asked questions</h2>
+<h3>Why does the online check say No response when my program is running?</h3>
+<p>The program is listening, but something between the internet and the program drops the connection. Check the computer's firewall first, then the port forwarding rule on your router, then whether your provider uses carrier-grade NAT.</p>
+<h3>Can I check whether a port is open on someone else's server?</h3>
+<p>You can test a single connection to a public service, for example <code>Test-NetConnection</code> or <code>nc -zv</code> to a website's port 443, the same way a browser connects. Scanning ranges of ports on systems you do not own needs the owner's permission.</p>
+<h3>Does an open port mean my computer is at risk?</h3>
+<p>An open port means a program accepts connections from the network, so the risk depends on that program and how well it is kept up to date. Close or block ports for services you do not use, and keep the ones you need patched.</p>
+
 <h2>Sources and further reading</h2>
-<ul><li><a href="https://www.iana.org/assignments/service-names-port-numbers" rel="noopener">IANA Service Name and Transport Protocol Port Number Registry</a></li><li><a href="https://nmap.org/book/man.html" rel="noopener">Nmap reference guide</a></li></ul>
+<ul><li><a href="https://www.rfc-editor.org/rfc/rfc9293.html" rel="noopener">RFC 9293: Transmission Control Protocol (TCP)</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc768.html" rel="noopener">RFC 768: User Datagram Protocol</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc1122.html" rel="noopener">RFC 1122: Requirements for Internet Hosts</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc6335.html" rel="noopener">RFC 6335: Port number registry procedures</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc6598.html" rel="noopener">RFC 6598: Shared address space for carrier-grade NAT</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc6092.html" rel="noopener">RFC 6092: Simple security in IPv6 home gateways</a></li><li><a href="https://www.iana.org/assignments/service-names-port-numbers" rel="noopener">IANA Service Name and Transport Protocol Port Number Registry</a></li><li><a href="https://learn.microsoft.com/en-us/powershell/module/nettcpip/test-netconnection" rel="noopener">Microsoft: Test-NetConnection</a></li><li><a href="https://learn.microsoft.com/en-us/powershell/module/nettcpip/get-nettcpconnection" rel="noopener">Microsoft: Get-NetTCPConnection</a></li><li><a href="https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/netstat" rel="noopener">Microsoft: netstat</a></li><li><a href="https://man7.org/linux/man-pages/man8/ss.8.html" rel="noopener">ss(8) Linux manual page</a></li><li><a href="https://man7.org/linux/man-pages/man8/lsof.8.html" rel="noopener">lsof(8) manual page</a></li><li><a href="https://man.openbsd.org/nc.1" rel="noopener">nc(1) OpenBSD manual page</a></li><li><a href="https://nmap.org/book/man.html" rel="noopener">Nmap reference guide</a></li><li><a href="https://developers.cloudflare.com/workers/runtime-apis/tcp-sockets/" rel="noopener">Cloudflare Workers: TCP sockets</a></li></ul>
 `,
 
   "change-ip-address-windows-11": `

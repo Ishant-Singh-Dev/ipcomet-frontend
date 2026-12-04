@@ -137,9 +137,10 @@ export const ARTICLES: ArticleMeta[] = [
   {
     slug: "how-to-check-if-a-port-is-open",
     title: "How to Check If a Port Is Open (Windows, Mac, Linux, Online)",
-    description: "Four reliable ways to check whether a port is open, from built-in commands on your own computer to an online test from the internet.",
+    description: "Check if a port is open with an online test or built-in commands on Windows, Mac and Linux. Learn what open, closed and filtered mean and how to fix each.",
     published: "2026-10-07",
-    readMin: 6,
+    updated: "2026-12-04",
+    readMin: 8,
     tools: ["port", "ip"],
     related: ["what-is-port-forwarding", "find-router-ip-address", "what-is-my-default-gateway"],
   },
