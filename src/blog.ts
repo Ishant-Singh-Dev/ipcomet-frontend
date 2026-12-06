@@ -19,6 +19,13 @@ import {
 import { LOCALE_DATA, LOCALE_META, localizedPath, t, type Locale } from "./i18n";
 import type { DocPage } from "./i18n/types";
 import { esc } from "./html";
+import { GUIDE_BODIES_ES } from "./content/guide-bodies-es";
+import { GUIDE_BODIES_PT } from "./content/guide-bodies-pt";
+import { guideLocales, guideMeta } from "./content/guides-i18n";
+import { TOOLS } from "./tools";
+
+/** Translated guide bodies by language. Their titles and descriptions are in content/guides-i18n.ts. */
+const GUIDE_BODIES: Partial<Record<Locale, Record<string, string>>> = { es: GUIDE_BODIES_ES, pt: GUIDE_BODIES_PT };
 
 type Rendered = Omit<PageOptions, "origin">;
 
@@ -61,7 +68,8 @@ function docPage(
   };
 }
 
-const fmt = (iso: string) => new Date(iso + "T00:00:00Z").toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" });
+const fmt = (iso: string, loc: Locale = "en") =>
+  new Date(iso + "T00:00:00Z").toLocaleDateString(loc === "en" ? "en-US" : LOCALE_META[loc].htmlLang, { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" });
 
 /** Topic groups for the Learn hub. An article missing from every group still appears, under "More guides". */
 const TOPICS: Array<{ title: string; blurb: string; slugs: string[] }> = [
@@ -144,73 +152,112 @@ ${sections}
 }
 
 const plain = (html: string) => html.replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/\s+/g, " ").trim();
-const anchor = (text: string) => plain(text).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60);
+// Accents are dropped first, so a Spanish heading such as "Dirección" becomes "direccion", not "direcci-n".
+const anchor = (text: string) =>
+  plain(text).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60);
+const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 /**
  * Gives every section heading an id and builds an "On this page" list from them, and reads the questions and
  * answers under "Frequently asked questions" for FAQPage structured data. Both come from the body itself, so
- * every guide gets them without extra fields.
+ * every guide gets them without extra fields. A translated guide uses the same two headings in its own language.
  */
-function articleParts(body: string) {
+function articleParts(body: string, loc: Locale = "en") {
+  const sourcesHeading = t(loc, "Sources and further reading").toLowerCase();
+  const faqHeading = new RegExp(`<h2>${escapeRe(t(loc, "Frequently asked questions"))}</h2>`, "i");
   const sections: Array<[string, string]> = [];
   const used = new Set<string>();
   const html = body.replace(/<h2>([\s\S]*?)<\/h2>/g, (_, inner: string) => {
     let id = anchor(inner) || "section";
     while (used.has(id)) id += "-2";
     used.add(id);
-    if (!/^Sources and further reading$/i.test(plain(inner))) sections.push([id, plain(inner)]);
+    if (plain(inner).toLowerCase() !== sourcesHeading) sections.push([id, plain(inner)]);
     return `<h2 id="${id}">${inner}</h2>`;
   });
-  const faqHtml = body.split(/<h2>Frequently asked questions<\/h2>/i)[1]?.split(/<h2>/)[0] ?? "";
+  const faqHtml = body.split(faqHeading)[1]?.split(/<h2>/)[0] ?? "";
   const faq = [...faqHtml.matchAll(/<h3>([\s\S]*?)<\/h3>\s*<p>([\s\S]*?)<\/p>/g)].map((m) => ({ q: plain(m[1] ?? ""), a: plain(m[2] ?? "") }));
+  const onThisPage = esc(t(loc, "On this page"));
   const toc = sections.length >= 4
-    ? `<nav class="toc" aria-label="On this page"><p class="lbl">On this page</p><ol>${sections.map(([id, text]) => `<li><a href="#${id}">${esc(text)}</a></li>`).join("")}</ol></nav>`
+    ? `<nav class="toc" aria-label="${onThisPage}"><p class="lbl">${onThisPage}</p><ol>${sections.map(([id, text]) => `<li><a href="#${id}">${esc(text)}</a></li>`).join("")}</ol></nav>`
     : "";
   return { html, toc, faq };
 }
 
-export function articlePage(slug: string, origin: string): Rendered {
-  const a = articleBySlug(slug);
-  const raw = BODIES[slug];
-  if (!a || !raw) throw new Error(`Unknown article: ${slug}`);
-  const path = `/learn/${slug}`;
-  const { html: body, toc, faq } = articleParts(raw);
+/** Site paths that exist in every language: the home page, the tools, About and Privacy. */
+const LOCALIZED_PATHS = new Set(["/", "/about", "/privacy", ...TOOLS.filter((x) => !x.enOnly).map((x) => x.path)]);
 
-  const tools = toolCards(a.tools);
+/**
+ * Points the internal links of a translated guide at the same language. Translations keep the English paths, so a
+ * guide translated later is linked automatically. A link to a page that exists only in English (a guide not yet
+ * translated, the guide index, the developer page) stays English and says so with hreflang.
+ */
+function localizeLinks(html: string, loc: Locale): string {
+  if (loc === "en") return html;
+  return html.replace(/href="(\/[^"#?]*)((?:[?#][^"]*)?)"/g, (whole, path: string, rest: string) => {
+    const guide = /^\/learn\/([a-z0-9-]+)$/.exec(path);
+    if (guide) return guideMeta(guide[1]!, loc) ? `href="${localizedPath(loc, path)}${rest}"` : `${whole} hreflang="en" lang="en"`;
+    if (LOCALIZED_PATHS.has(path)) return `href="${localizedPath(loc, path)}${rest}"`;
+    return path === "/learn" || path === "/developers" ? `${whole} hreflang="en" lang="en"` : whole;
+  });
+}
+
+/** A guide in English, or in another language when content/guides-i18n.ts lists a translation of it. */
+export function articlePage(slug: string, origin: string, loc: Locale = "en"): Rendered {
+  const a = articleBySlug(slug);
+  const local = guideMeta(slug, loc);
+  const raw = loc === "en" ? BODIES[slug] : GUIDE_BODIES[loc]?.[slug];
+  if (!a || !raw || (loc !== "en" && !local)) throw new Error(`Unknown article: ${slug} (${loc})`);
+  const lt = (text: string, vars?: Record<string, string | number>) => t(loc, text, vars);
+  const title = local?.title ?? a.title;
+  const description = local?.description ?? a.description;
+  // A translation is dated by when it was written; the English guide by its own dates.
+  const published = local ? local.translated : a.published;
+  const modified = local ? local.translated : (a.updated ?? a.published);
+  const path = `/learn/${slug}`;
+  const url = localizedPath(loc, path);
+  const home = localizedPath(loc, "/");
+  const about = localizedPath(loc, "/about");
+  const english = loc === "en" ? "" : ' hreflang="en" lang="en"'; // the guide index is English only
+  const { html, toc, faq } = articleParts(raw, loc);
+  const body = localizeLinks(html, loc);
+
+  const tools = toolCards(a.tools, loc);
   const page = `<article>
-<section class="phead"><p class="crumbs"><a href="/">Home</a> / <a href="/learn">Learn</a></p><h1>${esc(a.title)}</h1>
-<p class="meta">Published by <a href="/about">${esc(AUTHOR)}</a> · Updated ${fmt(a.updated ?? a.published)} · ${a.readMin} min read</p></section>
+<section class="phead"><p class="crumbs"><a href="${home}">${esc(lt("Home"))}</a> / <a href="/learn"${english}>${esc(lt("Learn"))}</a></p><h1>${esc(title)}</h1>
+<p class="meta">${esc(lt("Published by"))} <a href="${about}">${esc(AUTHOR)}</a> · ${esc(lt("Updated {date}", { date: fmt(modified, loc) }))} · ${esc(lt("{n} min read", { n: a.readMin }))}</p></section>
 <div class="prose">${toc}${body}
-<div class="cta"><h3>Try it yourself</h3><p>See the real numbers for your own connection with our free tools.</p></div></div>
+<div class="cta"><h3>${esc(lt("Try it yourself"))}</h3><p>${esc(lt("See the real numbers for your own connection with our free tools."))}</p></div></div>
 <div style="margin-top:-20px;max-width:720px">${tools}</div>
 </article>
-<section class="sec"><h2>Keep reading</h2>${articleCards(a.related)}</section>`;
+<section class="sec"><h2>${esc(lt("Keep reading"))}</h2>${articleCards(a.related, false, loc)}</section>`;
 
   return {
     id: "learn",
-    title: a.title,
-    description: a.description,
+    title,
+    description,
     path,
+    locale: loc,
+    altLocales: guideLocales(slug),
     ogType: "article",
     body: page,
     jsonLd: [
       {
         "@context": "https://schema.org",
         "@type": "Article",
-        headline: a.title,
-        description: a.description,
-        datePublished: a.published,
-        dateModified: a.updated ?? a.published,
-        author: { "@type": "Person", name: AUTHOR, ...(origin ? { "@id": origin + AUTHOR_ID, url: origin + "/about" } : {}) },
+        headline: title,
+        description,
+        datePublished: published,
+        dateModified: modified,
+        author: { "@type": "Person", name: AUTHOR, ...(origin ? { "@id": origin + AUTHOR_ID, url: origin + about } : {}) },
         publisher: {
           "@type": "Organization",
           name: BRAND,
           ...(origin ? { url: origin + "/", logo: { "@type": "ImageObject", url: origin + LOGO_PATH, width: 512, height: 512 } } : {}),
         },
-        inLanguage: "en",
-        ...(origin ? { image: [origin + OG_IMAGE.path], mainEntityOfPage: origin + path } : {}),
+        inLanguage: LOCALE_META[loc].htmlLang,
+        ...(origin ? { image: [origin + OG_IMAGE.path], mainEntityOfPage: origin + url } : {}),
       },
-      breadcrumbJsonLd(origin, [["Home", "/"], ["Learn", "/learn"], [a.title, path]]),
+      breadcrumbJsonLd(origin, [[lt("Home"), home], [lt("Learn"), "/learn"], [title, url]]),
       faqJsonLd(faq),
     ],
   };

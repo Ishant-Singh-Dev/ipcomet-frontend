@@ -2,7 +2,7 @@ import type { LocaleData } from "./types";
 
 /**
  * Brazilian Portuguese ("você"). Interface strings are keyed by the English text (see types.ts). Placeholders such
- * as {n} must stay exactly as written. The guides are not translated yet, so strings that point to them say "(EN)".
+ * as {n} must stay exactly as written. Most guides are English only, so strings that point to them say "(EN)".
  */
 export const pt: LocaleData = {
   ui: {
@@ -295,6 +295,15 @@ export const pt: LocaleData = {
     "ECDSA with SHA-256": "ECDSA com SHA-256",
     "ECDSA with SHA-384": "ECDSA com SHA-384",
     "ECDSA with SHA-512": "ECDSA com SHA-512",
+    // Guide pages (src/blog.ts)
+    "On this page": "Nesta página",
+    "Published by": "Publicado por",
+    "Updated {date}": "Atualizado em {date}",
+    "{n} min read": "{n} min de leitura",
+    "Try it yourself": "Experimente você mesmo",
+    "See the real numbers for your own connection with our free tools.": "Veja os números reais da sua própria conexão com nossas ferramentas gratuitas.",
+    "Keep reading": "Continue lendo",
+    "Sources and further reading": "Fontes e leituras adicionais",
     "Sponsored: BuyProxy, our own proxy service": "Patrocinado: BuyProxy, nosso próprio serviço de proxies",
     "BuyProxy: residential proxies at $0.99/GB, or $0.40/GB when you buy 1 TB or more. Get started at buyproxy.org.": "BuyProxy: proxies residenciais por $0.99/GB, ou $0.40/GB se você comprar 1 TB ou mais. Comece em buyproxy.org.",
     "No answer": "Sem resposta",

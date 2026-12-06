@@ -1,4 +1,5 @@
 import { ARTICLES } from "./content/articles";
+import { guideHref, guideMeta } from "./content/guides-i18n";
 import { activeLocales, LOCALE_META, localizedPath, t, type Faq, type Locale } from "./i18n";
 import { localTool, toolHref, TOOLS } from "./tools";
 import { esc } from "./html";
@@ -404,7 +405,11 @@ export function renderPage(o: PageOptions): string {
 
   const footerTools = tools.map((x) => `<li><a href="${toolHref(x, loc)}">${esc(x.name)}</a></li>`).join("");
   const footerLearn = ARTICLES.slice(0, 6)
-    .map((a) => `<li><a href="/learn/${a.slug}"${loc === "en" ? "" : ' hreflang="en" lang="en"'}>${esc(a.title.replace(/:.*$/, "").replace(/ \(.*\)$/, ""))}</a></li>`)
+    .map((a) => {
+      const local = guideMeta(a.slug, loc);
+      const name = (local?.title ?? a.title).replace(/:.*$/, "").replace(/ \(.*\)$/, "");
+      return `<li><a href="${guideHref(a.slug, loc)}"${loc === "en" || local ? "" : ' hreflang="en" lang="en"'}>${esc(name)}</a></li>`;
+    })
     .join("");
 
   // hreflang: every version lists all versions including itself, plus x-default pointing at English.
@@ -507,15 +512,19 @@ export const breadcrumbJsonLd = (origin: string, trail: Array<[string, string]>)
     : null;
 
 /**
- * Guide cards. The guides are English only, so on a translated page the cards say so and link to the English guide.
+ * Guide cards. On a translated page a card links to the guide in that language when it exists; otherwise it links
+ * to the English guide and says so.
  */
 export const articleCards = (slugs?: string[], big = false, loc: Locale = "en") => {
   const list = slugs ? slugs.map((s) => ARTICLES.find((a) => a.slug === s)!).filter(Boolean) : ARTICLES;
-  const lang = loc === "en" ? "" : ' hreflang="en" lang="en"';
-  const readTime = (min: number) => (loc === "en" ? `${min} min read` : t(loc, "English guide · {n} min read", { n: min }));
   // "lg", not "big": .big is the speed-test readout and would turn the cards monospace.
   return `<div class="posts${big ? " lg" : ""}">${list
-    .map((a) => `<a class="post" href="/learn/${a.slug}"${lang}><b>${esc(a.title)}</b><span>${esc(a.description)}</span><em>${readTime(a.readMin)}</em></a>`)
+    .map((a) => {
+      const local = guideMeta(a.slug, loc);
+      const lang = loc === "en" || local ? "" : ' hreflang="en" lang="en"';
+      const time = loc === "en" ? `${a.readMin} min read` : t(loc, local ? "{n} min read" : "English guide · {n} min read", { n: a.readMin });
+      return `<a class="post" href="${guideHref(a.slug, loc)}"${lang}><b>${esc(local?.title ?? a.title)}</b><span>${esc(local?.description ?? a.description)}</span><em>${esc(time)}</em></a>`;
+    })
     .join("")}</div>`;
 };
 
