@@ -1625,9 +1625,9 @@
       const set = new Set();
       for (let guard = 0; set.size < count && guard < count * 50; guard++) set.add(one(ver, kind));
       const list = [...set].join("\n");
-      const label = { public: "public", private: "private", doc: "documentation" }[kind];
+      const label = { public: "public range", private: "private range", doc: "documentation range" }[kind];
       out.innerHTML =
-        `<p class="eyebrow">${esc(tr(set.size === 1 ? "1 random {kind} IPv{v} address" : "{n} random {kind} IPv{v} addresses", { n: set.size, kind: tr(label), v: ver }))}</p>` +
+        `<p class="eyebrow">${esc(tr(set.size === 1 ? "1 random IPv{v} address ({kind})" : "{n} random IPv{v} addresses ({kind})", { n: set.size, kind: tr(label), v: ver }))}</p>` +
         `<textarea rows="${Math.min(12, Math.max(3, set.size))}" readonly aria-label="${esc(tr("Generated addresses"))}">${esc(list)}</textarea>` +
         `<p><button class="btn sm" type="button" data-copy="${esc(list)}">${esc(tr("Copy all"))}</button></p>` +
         (kind === "public" ? note("Public addresses may belong to real networks. Use them only as test data, never to scan or contact hosts. For examples, choose Documentation.", "warn") : "");
@@ -2009,11 +2009,65 @@
     else showConsent();
   }
 
+  /* ---------- Language: suggestion bar and remembered choice ---------- */
+
+  // When a visitor's browser prefers another language that this page exists in, a small bar offers it, written in
+  // that language. Once they pick a language (from the bar or the language menu), this browser remembers it and
+  // later visits open in that language. Nothing switches before a choice, so search engines and visitors who never
+  // choose always get the page they asked for. The choice stays in this browser and is never sent anywhere.
+  const LANG_KEY = "ipcomet-lang";
+  const LANG_BAR = {
+    en: ["This page is also available in English.", "Read in English", "Close"],
+    es: ["Esta página también está disponible en español.", "Ver en español", "Cerrar"],
+    pt: ["Esta página também está disponível em português.", "Ver em português", "Fechar"],
+    de: ["Diese Seite gibt es auch auf Deutsch.", "Auf Deutsch lesen", "Schließen"],
+    fr: ["Cette page existe aussi en français.", "Lire en français", "Fermer"],
+    hi: ["यह पेज हिन्दी में भी उपलब्ध है।", "हिन्दी में पढ़ें", "बंद करें"],
+  };
+  const readLang = () => { try { return localStorage.getItem(LANG_KEY); } catch { return null; } };
+  const saveLang = (v) => { try { localStorage.setItem(LANG_KEY, v); } catch { /* the choice just will not be remembered */ } };
+  const baseLang = (code) => String(code || "").toLowerCase().split("-")[0];
+
+  // Returns true when it is sending the visitor to their chosen language, so the rest of the page can stop.
+  function languageChoice() {
+    document.addEventListener("click", (e) => {
+      const a = e.target.closest(".dlang a[hreflang], .drawer a[hreflang], .langrow a[hreflang]");
+      if (a && LANG_BAR[baseLang(a.hreflang)]) saveLang(baseLang(a.hreflang));
+    });
+    const versions = {};
+    document.querySelectorAll('link[rel="alternate"][hreflang]').forEach((l) => {
+      const code = baseLang(l.hreflang);
+      if (!LANG_BAR[code]) return;
+      try { versions[code] = new URL(l.href).pathname; } catch { /* skip a malformed link */ }
+    });
+    if (Object.keys(versions).length < 2) return false; // this page exists in one language only
+    const here = location.search + location.hash;
+    const saved = readLang();
+    if (saved === "dismissed") return false;
+    if (saved && LANG_BAR[saved]) {
+      if (saved !== LANG && versions[saved]) { location.replace(versions[saved] + here); return true; }
+      return false;
+    }
+    const prefs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language];
+    const wanted = prefs.map(baseLang).find((c) => LANG_BAR[c]);
+    if (!wanted || wanted === LANG || !versions[wanted]) return false;
+    const [text, go, close] = LANG_BAR[wanted];
+    const bar = document.createElement("div");
+    bar.className = "langbar";
+    bar.lang = wanted;
+    bar.innerHTML = `<span>${esc(text)}</span><a href="${esc(versions[wanted] + here)}" hreflang="${esc(wanted)}">${esc(go)}</a><button type="button" aria-label="${esc(close)}">×</button>`;
+    bar.querySelector("a").addEventListener("click", () => saveLang(wanted));
+    bar.querySelector("button").addEventListener("click", () => { saveLang("dismissed"); bar.remove(); });
+    document.body.appendChild(bar);
+    return false;
+  }
+
   /* ---------- boot ---------- */
   const pages = { ip: home, lookup, dns, "reverse-dns": reverseDns, reputation, "proxy-checker": proxyChecker, ping, whois, browser: browserInfo, port, speed, webrtc, subnet, mac,
     dmarc: () => mailCheck("dmarc"), spf: () => mailCheck("spf"), dkim: () => mailCheck("dkim"), mx: () => mailCheck("mx"), propagation, download, asn, redirects, "email-headers": emailHeaders,
     ipv6: ipv6Test, "website-ping": websitePing, ssl: sslCheck, "random-ip": randomIp };
   const start = () => { initConsent(); if (pages[page]) pages[page](); };
+  if (languageChoice()) return;
   if (LANG === "en") start();
   else {
     // The dictionary is a small cached file; if it cannot be loaded the tools simply run in English.

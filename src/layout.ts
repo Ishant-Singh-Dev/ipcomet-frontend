@@ -156,6 +156,10 @@ h3{font-size:1.15rem;letter-spacing:-.02em;margin:0 0 6px}
 .bp img{display:block;width:100%;height:auto;aspect-ratio:2/1}
 @media(min-width:720px){.bp{max-width:none}.bp img{aspect-ratio:5/1}}
 @media(min-width:1024px){.bp img{aspect-ratio:8/1}}
+.langbar{position:fixed;z-index:60;top:12px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;width:max-content;max-width:calc(100% - 24px);padding:8px 8px 8px 16px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 34px rgba(31,31,31,.14);font-size:14px;line-height:1.4}
+.langbar a{font-weight:600;color:var(--acc);white-space:nowrap}
+.langbar button{border:0;background:none;color:var(--mut);font-size:22px;line-height:1;padding:4px 8px;cursor:pointer}
+@media(max-width:520px){.langbar{flex-wrap:wrap;width:calc(100% - 24px)}}
 .card h3{margin-top:0}
 .mono{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:14px}
 

@@ -211,7 +211,6 @@ export const TOOLS: Tool[] = [
     desc: "Check whether your connection supports IPv6",
     title: "IPv6 Test: Check If Your Connection Supports IPv6",
     description: "Free IPv6 test: see whether your connection reaches the internet over IPv6 and IPv4, your IPv6 address, and which protocol your browser uses by default.",
-    enOnly: true,
   },
   {
     id: "website-ping",
@@ -220,7 +219,6 @@ export const TOOLS: Tool[] = [
     desc: "Response time of any website from the cloud",
     title: "Ping a Website: Check Any Site's Response Time",
     description: "Free website ping: send four HTTP requests to any site from Cloudflare's network and see each response time, status code, the average and any lost requests.",
-    enOnly: true,
   },
   {
     id: "ssl",
@@ -229,7 +227,6 @@ export const TOOLS: Tool[] = [
     desc: "Expiry, issuer and names of any site's certificate",
     title: "SSL Checker: Test Any Website's SSL Certificate",
     description: "Free SSL checker: see who issued a site's certificate, when it expires, which names it covers, its key and chain, and whether a strict HTTPS client trusts it.",
-    enOnly: true,
   },
   {
     id: "random-ip",
@@ -238,7 +235,6 @@ export const TOOLS: Tool[] = [
     desc: "Random public, private or example IP addresses",
     title: "Random IP Address Generator: IPv4 and IPv6",
     description: "Free random IP address generator: create up to 100 IPv4 or IPv6 addresses at once, from public, private or documentation ranges, generated in your browser.",
-    enOnly: true,
   },
 ];
 
