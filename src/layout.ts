@@ -161,6 +161,14 @@ h3{font-size:1.15rem;letter-spacing:-.02em;margin:0 0 6px}
 .langbar a{font-weight:600;color:var(--acc);white-space:nowrap}
 .langbar button{border:0;background:none;color:var(--mut);font-size:22px;line-height:1;padding:4px 8px;cursor:pointer}
 @media(max-width:520px){.langbar{flex-wrap:wrap;width:calc(100% - 24px)}}
+#pl{position:fixed;z-index:80;top:0;left:0;width:100%;height:3px;background:var(--acc);transform:scaleX(0);transform-origin:0 50%;opacity:0;pointer-events:none;transition:transform .3s ease-out,opacity .25s}
+#pl.on{opacity:1}
+#pl.pg{animation:pl-show 0s .2s forwards,pl-grow 8s .2s cubic-bezier(.2,.7,.3,1) forwards,pl-hide .3s 40s forwards}
+@keyframes pl-show{to{opacity:1}}
+@keyframes pl-grow{from{transform:scaleX(.5)}to{transform:scaleX(.95)}}
+@keyframes pl-hide{to{opacity:0}}
+@media(prefers-reduced-motion:reduce){#pl.pg{animation:none}}
+@media print{#pl{display:none}}
 .card h3{margin-top:0}
 .mono{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:14px}
 
@@ -457,6 +465,7 @@ ${o.origin ? `<meta property="og:image" content="${esc(o.origin + OG_IMAGE.path)
 ${jsonLdScripts(o.jsonLd)}
 </head>
 <body data-page="${esc(o.id)}">
+<div id="pl" class="pg" aria-hidden="true"></div>
 <header class="top"><div class="wrap bar">
 <a class="logo" href="${lp("/")}">${LOGO}</a>
 <nav class="dnav" aria-label="${esc(lt("Primary"))}">${dnav}</nav>

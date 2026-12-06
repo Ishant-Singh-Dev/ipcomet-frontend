@@ -90,6 +90,94 @@
     if (copy) return copyText(copy.dataset.copy, copy);
   });
 
+  /* ---------- page loading bar ---------- */
+  // A thin bar along the top edge, in two parts. (1) From the moment a link is tapped until the next page replaces
+  // this one, so a slow connection never looks like a tap that did nothing. Browsers do not tell a page how far the
+  // next page has loaded, so the bar is paced by how long recent pages took to start arriving on this connection (a
+  // number kept in this tab's sessionStorage, never sent anywhere): about four fifths of the way by then, slower
+  // after, never full. (2) The next page's own bar (in its markup, shown by CSS only if the page is still arriving
+  // after 0.2 s) carries on while the rest of that page downloads, and is finished here once the page has been read.
+  const loadingBar = (() => {
+    const KEY = "ipcomet-wait";
+    let wait = 1200;
+    try {
+      const saved = Number(sessionStorage.getItem(KEY));
+      if (saved > 0) wait = saved;
+      const nav = performance.getEntriesByType("navigation")[0];
+      // Tap to first byte of this page. A prerendered page cost no wait, and back/forward may come from a cache.
+      if (nav && !(nav.activationStart > 0) && nav.responseStart > 0 && (nav.type === "navigate" || nav.type === "reload")) {
+        wait = Math.round(saved > 0 ? saved * 0.6 + nav.responseStart * 0.4 : nav.responseStart);
+        sessionStorage.setItem(KEY, String(wait));
+      }
+    } catch { /* no storage or timing: keep the default */ }
+    const pace = Math.min(10000, Math.max(500, wait * 1.2 + 300));
+    let bar = document.getElementById("pl");
+    let timer = 0;
+    let giveUp = 0;
+    let fade = 0;
+    const set = (p) => { bar.style.transform = `scaleX(${p.toFixed(3)})`; };
+    const clear = () => { clearInterval(timer); clearTimeout(giveUp); clearTimeout(fade); };
+    const stop = () => {
+      clear();
+      if (bar) { bar.classList.remove("on"); set(0); }
+    };
+    const start = () => {
+      if (!bar) {
+        bar = document.createElement("div");
+        bar.id = "pl";
+        bar.setAttribute("aria-hidden", "true");
+        document.body.appendChild(bar);
+      }
+      clear();
+      // Jump to the start without animating back from wherever the bar was.
+      bar.classList.remove("pg");
+      bar.style.transition = "none";
+      bar.classList.add("on");
+      set(0.1);
+      void bar.offsetWidth;
+      bar.style.transition = "";
+      const t0 = performance.now();
+      timer = setInterval(() => set(0.1 + 0.85 * (1 - Math.exp((-1.6 * (performance.now() - t0)) / pace))), 200);
+      giveUp = setTimeout(stop, 45000); // the visitor pressed Stop, or the link started a download
+    };
+    // This page's own bar: if CSS has shown it (the page took over 0.2 s to arrive), fill it and fade it out;
+    // otherwise just switch it off unseen.
+    if (bar && bar.classList.contains("pg")) {
+      const cs = getComputedStyle(bar);
+      if (Number(cs.opacity) === 0) bar.classList.remove("pg");
+      else {
+        bar.style.transition = "none";
+        bar.style.transform = cs.transform === "none" ? "scaleX(0.5)" : cs.transform;
+        bar.classList.remove("pg");
+        bar.classList.add("on");
+        void bar.offsetWidth;
+        bar.style.transition = "";
+        set(1);
+        fade = setTimeout(() => bar.classList.remove("on"), 350);
+      }
+    }
+    // Back and forward can restore this page from memory with the bar still showing.
+    addEventListener("pageshow", (e) => { if (e.persisted) stop(); });
+    return { start };
+  })();
+
+  document.addEventListener("click", (e) => {
+    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const a = e.target.closest("a[href]");
+    if (!a || a.hasAttribute("download") || (a.target && a.target !== "_self")) return;
+    let url;
+    try { url = new URL(a.href, location.href); } catch { return; }
+    if (url.protocol !== "https:" && url.protocol !== "http:") return;
+    if (url.href.split("#")[0] === location.href.split("#")[0] && a.href.includes("#")) return; // a jump within this page
+    // Other handlers may cancel the click, so decide once they have all run.
+    setTimeout(() => { if (!e.defaultPrevented) loadingBar.start(); }, 0);
+  });
+  // The tools handle their own forms; a form they leave alone loads a new page.
+  document.addEventListener("submit", (e) => {
+    if (e.target.target && e.target.target !== "_self") return;
+    setTimeout(() => { if (!e.defaultPrevented) loadingBar.start(); }, 0);
+  });
+
   // Shared pattern for "type something, hit enter, see result" pages.
   function wireForm(run) {
     const form = $("#f");
@@ -181,7 +269,7 @@
 
     // Check again without the browser's refresh button, for example after switching a VPN or network on.
     const again = $("#refresh");
-    if (again) again.addEventListener("click", () => { again.classList.add("busy"); again.disabled = true; location.reload(); });
+    if (again) again.addEventListener("click", () => { again.classList.add("busy"); again.disabled = true; loadingBar.start(); location.reload(); });
 
     const own = $(".hero").dataset.ip;
     const show = (id, ip) => { $(id).textContent = ip || tr("Not detected"); };
@@ -2045,7 +2133,7 @@
     const saved = readLang();
     if (saved === "dismissed") return false;
     if (saved && LANG_BAR[saved]) {
-      if (saved !== LANG && versions[saved]) { location.replace(versions[saved] + here); return true; }
+      if (saved !== LANG && versions[saved]) { loadingBar.start(); location.replace(versions[saved] + here); return true; }
       return false;
     }
     const prefs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language];
