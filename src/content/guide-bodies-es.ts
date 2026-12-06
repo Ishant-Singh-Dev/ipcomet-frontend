@@ -273,4 +273,405 @@ $ dig +short example.com AAAA
 <h2>Fuentes y lecturas adicionales</h2>
 <ul><li><a href="https://www.rfc-editor.org/rfc/rfc1918.html" rel="noopener">RFC 1918: Address Allocation for Private Internets (IETF)</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc6598.html" rel="noopener">RFC 6598: IANA-Reserved IPv4 Prefix for Shared Address Space (IETF)</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc3927.html" rel="noopener">RFC 3927: Dynamic Configuration of IPv4 Link-Local Addresses (IETF)</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc1122.html" rel="noopener">RFC 1122: Requirements for Internet Hosts, direcciones de loopback (IETF)</a></li><li><a href="https://www.iana.org/assignments/iana-ipv4-special-registry" rel="noopener">IANA IPv4 Special-Purpose Address Registry</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc6890.html" rel="noopener">RFC 6890: Special-Purpose IP Address Registries (IETF)</a></li><li><a href="https://www.iana.org/assignments/iana-ipv6-special-registry" rel="noopener">IANA IPv6 Special-Purpose Address Registry</a></li><li><a href="https://www.iana.org/assignments/ipv6-unicast-address-assignments" rel="noopener">IANA IPv6 Global Unicast Address Assignments</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc4193.html" rel="noopener">RFC 4193: Unique Local IPv6 Unicast Addresses (IETF)</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc4291.html" rel="noopener">RFC 4291: IP Version 6 Addressing Architecture (IETF)</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc5771.html" rel="noopener">RFC 5771: IANA Guidelines for IPv4 Multicast Address Assignments (IETF)</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc3022.html" rel="noopener">RFC 3022: Traditional IP Network Address Translator (IETF)</a></li><li><a href="https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-119.pdf" rel="noopener">NIST SP 800-119: Guidelines for the Secure Deployment of IPv6 (PDF)</a></li><li><a href="https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/ipconfig" rel="noopener">Microsoft Learn: ipconfig</a></li><li><a href="https://support.apple.com/guide/mac-help/change-tcpip-settings-on-mac-mh14129/mac" rel="noopener">Soporte técnico de Apple: Change TCP/IP settings on Mac</a></li></ul>
 `,
+
+  "what-is-my-ip-address": `
+<p><strong>Tu dirección IP</strong> es el número público que usa tu conexión a internet cuando se comunica con sitios web y aplicaciones. Te la asigna tu proveedor de internet, todos los sitios que visitas la ven, y puedes <a href="/">comprobar cuál es tu dirección IP</a> en la parte superior de la página de inicio de ipcomet en más o menos un segundo.</p>
+<p>La respuesta corta se vuelve más interesante cuando te das cuenta de que la mayoría de las personas tienen más de una dirección. Tu router tiene una pública, tu teléfono o tu portátil tiene una privada dentro de tu red doméstica, y muchas conexiones tienen hoy una dirección IPv6 además de una IPv4. Esta guía explica cuál de ellas cuenta como "mi IP", por qué distintas herramientas pueden no coincidir y cómo comprobar cada una.</p>
+
+<h2>¿Qué dirección IP es "mi IP"?</h2>
+<p>Cuando alguien pregunta "¿cuál es mi dirección IP?", casi siempre se refiere a la dirección pública que ven los sitios web. Las demás direcciones importan para configurar una red doméstica o resolver un problema, pero nunca salen de tu red local.</p>
+<div class="tw"><table><tbody>
+<tr><th>Dirección</th><th>Ejemplo</th><th>Quién la ve</th><th>Dónde encontrarla</th></tr>
+<tr><td>IPv4 pública</td><td class="mono">203.0.113.42</td><td>Todos los sitios web y aplicaciones que usas</td><td>El número grande de la <a href="/">página de inicio de ipcomet</a></td></tr>
+<tr><td>IPv6 pública</td><td class="mono">2001:db8:4f2a::1c</td><td>Los sitios web a los que llegas por IPv6</td><td>La línea IPv6 que aparece debajo, en la misma página</td></tr>
+<tr><td>IPv4 privada (local)</td><td class="mono">192.168.1.23</td><td>Solo los dispositivos de tu red doméstica o de oficina</td><td>Los ajustes de red de tu dispositivo</td></tr>
+<tr><td>IPv6 de enlace local</td><td class="mono">fe80::1c</td><td>Solo el segmento de red local</td><td>Los ajustes de red de tu dispositivo</td></tr>
+</tbody></table></div>
+<p>Las direcciones de ejemplo de esta guía proceden de rangos reservados para documentación (el <a href="https://www.rfc-editor.org/rfc/rfc5737.html" rel="noopener">RFC 5737</a> para IPv4 y el <a href="https://www.rfc-editor.org/rfc/rfc3849.html" rel="noopener">RFC 3849</a> para IPv6), así que no pertenecen a nadie. Para profundizar en la diferencia entre la primera y la tercera fila, lee <a href="/learn/public-vs-private-ip-address">direcciones IP públicas y privadas</a>.</p>
+
+<h2>¿Cuál es mi dirección IP pública?</h2>
+<p>Tu dirección IP pública es la que tu proveedor de internet asigna a tu conexión. En casa pertenece a tu router, y todos los teléfonos, portátiles y televisores que hay detrás de ese router la comparten. El router lleva la cuenta de qué dispositivo pidió qué, una tarea llamada <a href="/learn/what-is-nat">traducción de direcciones de red (NAT)</a>, así que un sitio web solo ve la dirección pública del router.</p>
+<p>Con datos móviles, la dirección pública pertenece a la red de tu proveedor y no solo a tu teléfono, y suele cambiar cuando pasas del Wi-Fi a los datos móviles o al revés. Por eso la IP de tu teléfono puede parecer completamente distinta de la de tu equipo de casa, aunque los dos estén en la misma habitación.</p>
+<p>Algunos proveedores van un paso más allá y comparten una sola dirección IPv4 pública entre muchos clientes. Si la dirección WAN de tu propio router está entre 100.64.0.0 y 100.127.255.255, el bloque 100.64.0.0/10 que el <a href="https://www.rfc-editor.org/rfc/rfc6598.html" rel="noopener">RFC 6598</a> reserva para la NAT de grado operador, la dirección que ven los sitios web no es solo tuya. Nuestra guía sobre <a href="/learn/what-is-cgnat">CGNAT</a> explica cómo saberlo y qué deja de funcionar.</p>
+
+<h2>¿Cuál es mi dirección IPv4?</h2>
+<p>Tu dirección IPv4 es la conocida serie de cuatro números separados por puntos, cada uno entre 0 y 255. Las direcciones IPv4 tienen 32 bits, como define el <a href="https://www.rfc-editor.org/rfc/rfc791.html" rel="noopener">RFC 791</a>, la especificación original del Internet Protocol de 1981, lo que permite unos 4300 millones de direcciones en total. Ese límite es el motivo por el que las redes domésticas comparten una sola dirección pública y por el que los proveedores usan NAT de grado operador.</p>
+<p>ipcomet muestra tu dirección IPv4 pública como número principal, aunque tu navegador se haya conectado por IPv6. IPv4 sigue siendo la dirección que los juegos, las herramientas de acceso remoto y los equipos de soporte le piden a la mayoría de la gente. Tu dirección IPv6 aparece en la línea de debajo.</p>
+
+<h2>¿Cuál es mi dirección IPv6?</h2>
+<p>Tu dirección IPv6 es la más larga, escrita en grupos de letras y números separados por dos puntos. Según el <a href="https://www.rfc-editor.org/rfc/rfc8200.html" rel="noopener">RFC 8200</a>, las direcciones IPv6 tienen 128 bits, suficientes para que cada dispositivo tenga su propia dirección pública sin compartirla. Si la línea IPv6 de la página de inicio indica que no se detectó, tu proveedor o tu red todavía no ofrece IPv6, algo que sigue siendo habitual y que no hace falta arreglar.</p>
+<p>Hay dos cosas que hacen que las direcciones IPv6 parezcan inestables:</p>
+<ul>
+<li><strong>Direcciones temporales.</strong> La mayoría de los teléfonos y equipos crean direcciones IPv6 temporales aleatorias para las conexiones salientes y las van sustituyendo por otras, así que los sitios no pueden seguir una misma dirección durante mucho tiempo. El <a href="https://www.rfc-editor.org/rfc/rfc8981.html" rel="noopener">RFC 8981</a> fija como valores predeterminados un día hasta que se prefiere una nueva y dos días hasta que la antigua deja de funcionar.</li>
+<li><strong>IPv6 se prueba primero.</strong> Cuando un sitio admite las dos versiones, los navegadores y los sistemas operativos suelen preferir IPv6 y recurren a IPv4 si va lento. El <a href="https://www.rfc-editor.org/rfc/rfc8305.html" rel="noopener">RFC 8305</a>, el método "Happy Eyeballs", parte de esta preferencia y recomienda esperar unos 250 milisegundos antes de probar la otra versión.</li>
+</ul>
+<p>Por eso, un sitio que muestra una sola dirección puede enseñarte tu dirección IPv6 en una visita y tu dirección IPv4 en otra. Nuestra guía sobre <a href="/learn/what-is-ipv6">IPv6</a> explica en detalle el formato y los tipos de direcciones.</p>
+
+<h2>¿Cuál es mi dirección IP privada?</h2>
+<p>Tu dirección IP privada identifica tu dispositivo dentro de tu propia red, y los sitios web nunca la ven. El <a href="https://www.rfc-editor.org/rfc/rfc1918.html" rel="noopener">RFC 1918</a> reserva tres bloques para este uso: de 10.0.0.0 a 10.255.255.255, de 172.16.0.0 a 172.31.255.255 y de 192.168.0.0 a 192.168.255.255. La mayoría de los routers domésticos asignan direcciones que empiezan por 192.168 o por 10.</p>
+<p>Necesitas la dirección privada para configurar la redirección de puertos, conectarte a una impresora o acceder a otro equipo de casa. Las formas más rápidas de verla:</p>
+<ul>
+<li>Windows: abre el Símbolo del sistema y ejecuta <code>ipconfig</code>, y luego lee la línea Dirección IPv4.</li>
+<li>Mac: ejecuta <code>ipconfig getifaddr en0</code> en Terminal para ver la del Wi-Fi.</li>
+<li>Linux: ejecuta <code>ip addr</code> y mira la línea <code>inet</code> de tu conexión activa.</li>
+</ul>
+<p>Los teléfonos la muestran en los detalles de la red Wi-Fi a la que estás conectado. Nuestra guía sobre <a href="/learn/how-to-find-your-ip-address">cómo encontrar tu dirección IP</a> tiene los pasos para cada dispositivo, y <a href="/learn/find-router-ip-address">cómo encontrar la dirección IP de tu router</a> explica la dirección de la puerta de enlace.</p>
+
+<h2>¿Por qué distintos sitios muestran una dirección IP diferente?</h2>
+<p>Dos comprobadores de IP pueden acertar los dos y aun así no coincidir. Estos son los motivos habituales, en el orden en que los revisaríamos:</p>
+<div class="tw"><table><tbody>
+<tr><th>Lo que ves</th><th>Motivo probable</th><th>Qué hacer</th></tr>
+<tr><td>Un sitio muestra IPv4 y otro muestra IPv6</td><td>Tu conexión tiene las dos, y cada sitio se conectó por una distinta</td><td>Compara las líneas IPv4 e IPv6 de la <a href="/">página de inicio</a></td></tr>
+<tr><td>La dirección cambió desde ayer</td><td>Tu proveedor asigna una dirección dinámica, o tu dirección IPv6 temporal se renovó</td><td>Lee <a href="/learn/why-does-my-ip-address-change">por qué cambia tu dirección IP</a></td></tr>
+<tr><td>La dirección de una VPN en un sitio y la tuya real en otro</td><td>La VPN está desactivada en un navegador, o una extensión del navegador solo pasa algunas pestañas por un proxy</td><td>Ejecuta el <a href="/webrtc">Test de fugas WebRTC</a> y consulta <a href="/learn/is-my-vpn-working">¿funciona mi VPN?</a></td></tr>
+<tr><td>El teléfono y el portátil muestran direcciones distintas</td><td>Uno usa datos móviles y el otro, Wi-Fi</td><td>Conecta los dos a la misma red y vuelve a comprobarlo</td></tr>
+<tr><td>La dirección WAN de tu router no coincide con la que indica el sitio web</td><td>Tu proveedor usa NAT de grado operador</td><td>Lee <a href="/learn/what-is-cgnat">qué es CGNAT</a></td></tr>
+<tr><td>Cada comprobador, o cada vez que recargas, muestra una dirección IPv4 distinta</td><td>Tu router reparte el tráfico entre más de una línea de internet (balanceo de carga o conmutación por error), o tu operador móvil hace salir cada conexión desde una dirección compartida distinta</td><td>No hay nada que arreglar: cada una es una dirección pública real de tu conexión. La <a href="/">página de inicio</a> lo indica cuando ve dos</td></tr>
+</tbody></table></div>
+<p>La ubicación que aparece junto a tu dirección también puede parecer incorrecta, porque procede de una base de datos de bloques de direcciones y no del GPS. Nuestra guía sobre <a href="/learn/why-is-my-ip-location-wrong">por qué la ubicación de tu IP es incorrecta</a> explica por qué a menudo apunta al nodo más cercano de tu proveedor.</p>
+
+<h2>¿Cómo veo mi dirección IP desde la terminal?</h2>
+<p>Pide la página de inicio de ipcomet con curl por HTTPS y te responderá con tu dirección pública en una sola línea de texto:</p>
+<pre><code>curl https://ipcomet.com</code></pre>
+<p>Lo ejecutamos el 30 de octubre de 2026 y nos devolvió la dirección y nada más. Añade <code>-4</code> o <code>-6</code> después de <code>curl</code> para pedir una versión concreta. Incluye <code>https://</code>: una simple solicitud <code>http://</code> se redirige, y curl muestra la página de redirección a menos que añadas <code>-L</code>. Para scripts, <code>https://ipcomet.com/api/ip</code> siempre devuelve texto sin formato. La <a href="/developers">página de la API de IP gratuita</a> enumera todos los endpoints, y nuestra guía para <a href="/learn/get-public-ip-address-command-line">obtener tu IP pública desde la línea de comandos</a> cubre CMD, PowerShell y Terminal.</p>
+
+<h2>¿Es un problema que los sitios web vean mi dirección IP?</h2>
+<p>Para la mayoría de las personas, no. Tu dirección pública muestra más o menos dónde te conecta tu proveedor, a menudo tu ciudad o región, y qué proveedor usas. No muestra tu nombre, la dirección de tu casa ni tu historial de navegación. Solo tu proveedor puede vincular una dirección con la cuenta de un cliente, y normalmente solo lo hace ante requerimientos legales.</p>
+<p>Si quieres ocultar tu dirección a los sitios que visitas, una VPN o un proxy la sustituye por la suya. Lee <a href="/learn/can-someone-track-you-by-ip-address">¿pueden rastrearte por tu dirección IP?</a> para conocer los límites, y <a href="/learn/how-to-hide-your-ip-address">cómo ocultar tu dirección IP</a> para ver las opciones.</p>
+
+<h2>Preguntas frecuentes</h2>
+<h3>¿Mi dirección IP es la misma que mi dirección Wi-Fi?</h3>
+<p>No exactamente. Tu dispositivo tiene una dirección privada en tu red Wi-Fi, como 192.168.1.23, y el router tiene la dirección pública que ven los sitios web. Cuando se dice "mi IP", normalmente se habla de la pública.</p>
+<h3>¿Todos los dispositivos de mi casa tienen la misma dirección IP?</h3>
+<p>Comparten una sola dirección IPv4 pública a través del router, así que los sitios web ven la misma dirección para todos. Aun así, cada dispositivo tiene su propia dirección privada, y con IPv6 cada uno suele tener también su propia dirección pública.</p>
+<h3>¿Dos personas pueden tener la misma dirección IP?</h3>
+<p>Sí. Todos los que están en la misma red doméstica comparten una dirección IPv4 pública, y los proveedores que usan NAT de grado operador comparten una dirección entre muchos clientes a la vez.</p>
+<h3>¿Cuál es mi dirección IP en el teléfono?</h3>
+<p>Abre la <a href="/">página de inicio de ipcomet</a> en el navegador de tu teléfono. Con Wi-Fi verás la dirección pública de tu router, y con datos móviles verás la de tu operador.</p>
+<h3>¿Cambia mi dirección IP?</h3>
+<p>La mayoría de las conexiones domésticas y móviles reciben direcciones dinámicas que pueden cambiar tras reiniciar el router, al volver a conectarte o al vencer un plazo de concesión establecido. Las direcciones IPv6 temporales también se renuevan solas. Una dirección fija suele ser una opción de pago de tu proveedor.</p>
+
+<h2>Fuentes y lecturas adicionales</h2>
+<ul><li><a href="https://www.rfc-editor.org/rfc/rfc791.html" rel="noopener">RFC 791: Internet Protocol (IETF, 1981)</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc8200.html" rel="noopener">RFC 8200: Internet Protocol, Version 6 (IPv6) Specification (IETF)</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc1918.html" rel="noopener">RFC 1918: Address Allocation for Private Internets (IETF)</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc6598.html" rel="noopener">RFC 6598: IANA-Reserved IPv4 Prefix for Shared Address Space (IETF)</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc8981.html" rel="noopener">RFC 8981: Temporary Address Extensions for Stateless Address Autoconfiguration in IPv6 (IETF)</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc8305.html" rel="noopener">RFC 8305: Happy Eyeballs Version 2 (IETF)</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc5737.html" rel="noopener">RFC 5737: IPv4 Address Blocks Reserved for Documentation (IETF)</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc3849.html" rel="noopener">RFC 3849: IPv6 Address Prefix Reserved for Documentation (IETF)</a></li></ul>
+`,
+
+  "can-someone-track-you-by-ip-address": `
+<p>Respuesta corta: alguien puede saber más o menos dónde estás y quién es tu proveedor de internet, pero no puede averiguar tu nombre ni la dirección de tu casa solo con tu dirección IP. Esto es lo que es posible y lo que no.</p>
+
+<h2>¿Qué revela tu dirección IP?</h2>
+<ul>
+<li><strong>Tu proveedor de internet</strong> y la red a la que pertenece.</li>
+<li><strong>Tu ubicación aproximada</strong>, normalmente el país y, a menudo, la ciudad o la región. La precisión varía, y con frecuencia apunta al nodo regional de tu proveedor en lugar de a tu casa. Consulta <a href="/learn/why-is-my-ip-location-wrong">por qué una dirección IP muestra una ubicación incorrecta</a> para conocer las causas.</li>
+<li><strong>Tu tipo de conexión</strong>, como residencial, móvil o de centro de datos.</li>
+</ul>
+<p>Puedes ver exactamente lo que ven los demás si buscas tu propia dirección en nuestra <a href="/lookup">Consulta de IP</a>. Nuestra guía sobre <a href="/learn/my-ip">qué muestra un resultado de "mi IP"</a> explica cada campo, desde la ubicación y el ISP hasta el ASN, y hasta qué punto puedes fiarte del resultado.</p>
+
+<h2>¿Qué no revela tu dirección IP?</h2>
+<ul>
+<li>Tu nombre, tu correo electrónico o tu número de teléfono.</li>
+<li>Tu dirección postal.</li>
+<li>Los sitios web que visitas o el contenido de tu tráfico.</li>
+</ul>
+<p>Solo tu proveedor de internet sabe qué cliente tenía una dirección concreta en un momento concreto, y entrega esa información a las autoridades mediante el procedimiento legal correspondiente, no al público.</p>
+
+<h2>¿Cómo consigue la gente tu dirección IP?</h2>
+<p>Cualquier sitio web, servidor o equipo par (peer) al que te conectes ve tu dirección. Algunas formas habituales de obtenerla son que visites un sitio, que entres en la sala de un juego o en un chat de voz, que uses el intercambio de archivos entre pares (P2P) o que hagas clic en un enlace a una página que controla otra persona. Normalmente, el correo electrónico no expone tu dirección al destinatario si usas un gran proveedor de correo web, pero algunos sistemas de correo la incluyen en las cabeceras del mensaje.</p>
+
+<h2>¿Qué puede hacer alguien con tu dirección IP?</h2>
+<ul>
+<li><strong>Saturar tu conexión</strong> con tráfico (un ataque de denegación de servicio), algo que se ve sobre todo en disputas de juegos en línea.</li>
+<li><strong>Buscar puertos abiertos</strong> y servicios expuestos, como el escritorio remoto o las cámaras.</li>
+<li><strong>Geolocalizarte de forma aproximada</strong>, o bloquearte el acceso a un servicio.</li>
+</ul>
+<p>Tener tu dirección no le permite a nadie leer tus archivos ni tomar el control de tu equipo. Para eso hace falta un punto débil, como un servicio expuesto o un ataque de phishing que haya tenido éxito.</p>
+
+<h2>Cómo protegerte</h2>
+<ol>
+<li>Oculta tu dirección a los sitios que visitas con una VPN de confianza o con otro método de <a href="/learn/how-to-hide-your-ip-address">cómo ocultar tu dirección IP</a>.</li>
+<li>Mantén actualizados el firmware del router y tus dispositivos, y no expongas servicios que no necesitas. Comprueba qué está abierto con nuestro <a href="/port">Comprobador de puertos</a>.</li>
+<li>No hagas clic en enlaces de desconocidos, sobre todo en juegos y chats.</li>
+<li>Si están atacando tu dirección, pide a tu proveedor que te la <a href="/learn/how-to-change-your-ip-address">cambie</a>.</li>
+<li>Comprueba si hay <a href="/learn/webrtc-leak-explained">fugas de WebRTC</a>, que pueden exponer tu dirección real aunque uses una VPN.</li>
+</ol>
+
+<h2>Fuentes y lecturas adicionales</h2>
+<ul><li><a href="https://www.rfc-editor.org/rfc/rfc8805.html" rel="noopener">RFC 8805: A Format for Self-Published IP Geolocation Feeds (IETF)</a></li><li><a href="https://coveryourtracks.eff.org/" rel="noopener">EFF: Cover Your Tracks (prueba de huella digital del navegador)</a></li></ul>
+`,
+
+  "how-to-hide-your-ip-address": `
+<p>Para ocultar tu dirección IP, envía tu tráfico a través de otro equipo para que los sitios web vean la dirección de ese equipo en lugar de la tuya. Una VPN lo hace para todas las apps de un dispositivo. Tor Browser y Relay privado de iCloud lo hacen para la navegación, un proxy lo hace para una sola app, y otra red te da una dirección distinta mientras sigas conectado a ella. El modo incógnito, borrar las cookies y reiniciar el router no la ocultan.</p>
+<ul>
+<li>Para todo el dispositivo, usa una VPN de confianza y activa su kill switch o su opción de conexión siempre activa, para que las apps no puedan salir por fuera del túnel si este se cae.</li>
+<li>Solo para navegar, usa Tor Browser, o Relay privado en Safari si pagas iCloud+.</li>
+<li>Para una sola app o una prueba puntual, configura un proxy en esa app.</li>
+<li>No puedes bloquear ni cifrar la dirección en sí. Cada paquete necesita una dirección de retorno, así que ocultar la tuya significa tomar prestada la de otro.</li>
+</ul>
+
+<h2>Ocultar tu dirección IP frente a cambiarla</h2>
+<p>Son cosas distintas. <strong>Cambiar tu IP</strong> significa que tu proveedor te asigna una dirección nueva, que sigue vinculada a tu proveedor y a tu región. <strong>Ocultar tu IP</strong> significa que tu tráfico sale a internet desde la dirección de otro, así que los sitios nunca ven la tuya. Si solo quieres una dirección nueva de tu proveedor, lee <a href="/learn/how-to-change-your-ip-address">cómo cambiar tu dirección IP</a>. Si quieres lo contrario, una dirección que deje de cambiar, necesitas una IP estática de tu proveedor, como se explica en <a href="/learn/static-vs-dynamic-ip-address">direcciones IP estáticas y dinámicas</a>.</p>
+
+<h2>Los cinco métodos de un vistazo</h2>
+<div class="tw"><table><tbody>
+<tr><th>Método</th><th>Oculta la IP a los sitios</th><th>Cifra el tráfico</th><th>Qué cubre</th></tr>
+<tr><td><strong>VPN</strong></td><td>Sí</td><td>Sí</td><td>Todas las apps del dispositivo</td></tr>
+<tr><td><strong>Tor Browser</strong></td><td>Sí</td><td>Sí, en capas</td><td>Solo Tor Browser</td></tr>
+<tr><td><strong>Proxy</strong></td><td>Sí</td><td>Normalmente no</td><td>Una app o un navegador</td></tr>
+<tr><td><strong>Relay privado de iCloud</strong></td><td>Sí</td><td>Sí</td><td>Safari, las consultas DNS y parte del tráfico de las apps</td></tr>
+<tr><td><strong>Otra red</strong></td><td>La cambia por la dirección de esa red</td><td>No</td><td>Todo el dispositivo</td></tr>
+</tbody></table></div>
+
+<h2>¿Se puede bloquear o cifrar tu dirección IP?</h2>
+<p>No. Tu dirección va en el campo de dirección de origen de cada paquete que envías. El <a href="https://www.rfc-editor.org/rfc/rfc8200.html" rel="noopener">RFC 8200</a> define ese campo en IPv6 como la dirección del originador del paquete, y la cabecera IPv4 del <a href="https://www.rfc-editor.org/rfc/rfc791.html" rel="noopener">RFC 791</a> tiene el mismo campo. El servidor envía su respuesta a esa dirección. Una solicitud sin una dirección de origen utilizable no recibe respuesta, así que no hay nada que bloquear por tu parte.</p>
+<p>Lo que se suele llamar cifrar una dirección IP es, en realidad, crear un túnel. Una VPN cifra todo tu paquete original, direcciones originales incluidas, y lo mete dentro de un paquete nuevo que viaja desde ti hasta el servidor VPN. El estándar IPsec, el <a href="https://www.rfc-editor.org/rfc/rfc4301.html" rel="noopener">RFC 4301</a>, describe este modo túnel como una cabecera IP externa con el origen y el destino del túnel, y una cabecera interna con el origen y el destino reales. El sitio web solo ve paquetes que salen del servidor VPN, con la dirección del servidor. Tu proveedor de internet sigue viendo que tu dirección real se comunica con el servidor VPN, porque el paquete externo tiene que llegar hasta allí.</p>
+
+<h2>1. Usa una VPN</h2>
+<p>Una red privada virtual envía todo tu tráfico por un túnel cifrado hasta un servidor gestionado por la empresa de la VPN. Los sitios web ven la dirección del servidor, y tu proveedor de internet ve tu conexión con el servidor VPN, pero no los sitios que van dentro de ella. Para la mayoría de la gente es la opción más práctica, porque cubre todas las apps y funciona con cualquier navegador.</p>
+<p>El problema es la confianza. La Comisión Federal de Comercio de Estados Unidos <a href="https://web.archive.org/web/20260926112952/https://www.ftc.gov/business-guidance/blog/2018/02/market-vpn-app" rel="noopener">señala</a> que una app de VPN obtiene permiso para interceptar todo tu tráfico de internet, y que traslada la confianza de tu red al proveedor de la VPN. Elige con cuidado:</p>
+<ul>
+<li>Busca una auditoría de seguridad independiente y una política clara de no guardar registros.</li>
+<li>Asegúrate de que tenga un kill switch, que corta tu conexión si el túnel se cae, y protección contra fugas de WebRTC, DNS e IPv6.</li>
+<li>Lee la política de privacidad, sea gratuita o de pago, para ver qué guarda la empresa y con quién lo comparte.</li>
+</ul>
+
+<h2>2. Usa Tor Browser</h2>
+<p>Tor envía el tráfico de tu navegador a través de tres repetidores gestionados por voluntarios: uno de guarda, uno intermedio y uno de salida (<a href="https://community.torproject.org/relay/types-of-relays/" rel="noopener">Tor Project: tipos de repetidores</a>). Ningún repetidor sabe a la vez quién eres y adónde vas, y el sitio web ve la dirección del repetidor de salida en lugar de la tuya. Tor es gratuito y, de los cinco métodos, es el que da más anonimato al navegar, pero solo para el tráfico que pasa por Tor Browser. Es lento, no sirve para streaming ni para descargas grandes, y <a href="https://support.torproject.org/tor-browser/general/website-blocking-tor-exits/" rel="noopener">algunos sitios web bloquean a los usuarios de Tor</a> porque no pueden distinguirlos del tráfico automatizado. Puedes ver cómo ve el resto de internet una dirección de Tor con nuestra <a href="/reputation">comprobación de reputación de IP</a>.</p>
+
+<h2>3. Usa un proxy</h2>
+<p>Un proxy reenvía las solicitudes de una app o un navegador a través de otro servidor. Es sencillo y barato, y útil para tareas concretas como comprobar cómo se ve un sitio desde otro país. Pero un proxy normalmente no cifra tu tráfico, solo cubre la app que configures y es fácil configurarlo mal. Además, un navegador puede saltárselo con WebRTC y revelar tu dirección real, así que ejecuta el <a href="/webrtc">test de fugas WebRTC</a>. Confías por completo en quien gestiona el proxy. Nuestra guía sobre los <a href="/learn/proxy-anonymity-levels">niveles de anonimato de los proxies</a> explica qué proxies pasan igualmente tu dirección real al sitio.</p>
+
+<h2>4. Usa Relay privado de iCloud (dispositivos Apple)</h2>
+<p>Si pagas iCloud+, Relay privado envía el tráfico de Safari a través de dos repetidores separados. Apple gestiona el primero y otra empresa gestiona el segundo, así que ninguna de las partes puede ver por sí sola quién eres y qué sitios visitas. El segundo repetidor te da una dirección temporal, y la <a href="https://www.apple.com/icloud/docs/iCloud_Private_Relay_Overview_Dec2021.pdf" rel="noopener">descripción general de Apple</a> dice que estas direcciones corresponden a tu país o región. Cubre la navegación en Safari, las consultas DNS y el tráfico sin cifrar de las apps, así que el tráfico cifrado de otras apps sigue usando tu dirección real. No está disponible en todos los países o regiones.</p>
+
+<h2>5. Cámbiate a otra red</h2>
+<p>Conectarte a través de un punto de acceso móvil o de una red Wi-Fi pública te da una dirección pública distinta mientras sigas en ella. Es gratis e inmediato, pero no protege nada más. El dueño de la red puede ver a qué sitios te conectas, aunque no el contenido de las páginas HTTPS.</p>
+
+<h2>Cómo ocultar tu dirección IP en un solo navegador</h2>
+<p>Para ocultar tu dirección solo mientras navegas, usa un navegador con un repetidor integrado o configura un navegador para que use un proxy. Todo lo demás del dispositivo sigue usando tu dirección normal.</p>
+<ul>
+<li>Tor Browser, en un equipo o en Android, envía su propio tráfico por Tor y nada más.</li>
+<li>Safari en un Mac, iPhone o iPad usa Relay privado de iCloud una vez que lo activas.</li>
+<li>Un navegador que tiene su propia configuración de proxy puede usar un proxy que el resto del dispositivo ignora. Nuestra guía para <a href="/learn/how-to-check-if-a-proxy-is-working">comprobar que un proxy funciona</a> explica cómo confirmarlo.</li>
+</ul>
+<p>Safari con Relay privado y un navegador configurado con un proxy comparten un punto débil. WebRTC, la función del navegador que hace posibles las videollamadas, puede encontrar direcciones fuera del proxy. El <a href="https://www.rfc-editor.org/rfc/rfc8828.html" rel="noopener">RFC 8828</a>, que fija las reglas de direcciones de WebRTC, señala que una página web puede conocer direcciones que no están expuestas a internet y que, con algunas configuraciones de VPN, puede encontrar la dirección pública de tu proveedor además de la de la VPN. Después de configurar cualquier método que solo cubra el navegador, ejecuta el <a href="/webrtc">test de fugas WebRTC</a>, y lee <a href="/learn/webrtc-leak-explained">cómo funcionan las fugas de WebRTC</a> si muestra tu dirección real.</p>
+
+<h2>Cómo ocultar tu dirección IP en iPhone</h2>
+<p>Un iPhone tiene dos ajustes integrados que ocultan tu dirección a algunos sitios, y funciona con cualquier app de VPN para todo lo demás.</p>
+<ol>
+<li>Activa Relay privado de iCloud (solo con iCloud+): abre Ajustes, toca tu nombre, luego iCloud y después Relay privado.</li>
+<li>Comprueba que Limitar rastreo de dirección IP esté activado: abre Ajustes, luego Wi-Fi, y toca el botón Más información junto a tu red. Para los datos móviles está en Ajustes, luego Datos móviles, debajo de tu número de teléfono (en iOS 18 o versiones anteriores, en Opciones de datos móviles). <a href="https://support.apple.com/guide/mac-help/wi-fi-settings-on-mac-mh11935/mac" rel="noopener">Apple describe el mismo ajuste en un Mac</a> como una forma de ocultar tu dirección a los rastreadores conocidos en Mail y Safari, así que no la oculta por completo. Desactivarlo también desactiva Relay privado en esa red.</li>
+<li>Instala una app de VPN fiable, permite que añada una configuración de VPN y conéctate. Esto cubre todas las apps del teléfono.</li>
+<li>Para Tor, el Proyecto Tor recomienda Onion Browser en iOS, solo para navegar.</li>
+</ol>
+
+<h2>Cómo ocultar tu dirección IP en Android</h2>
+<ol>
+<li>Instala una app de VPN y conéctate, o añade una VPN en Ajustes, luego Redes e Internet y después VPN (los nombres cambian según el fabricante del teléfono). Toca el icono de configuración junto a la VPN y activa VPN siempre activada si aparece la opción. <a href="https://support.google.com/android/answer/9089766?hl=en" rel="noopener">Google indica</a> que una VPN configurada a través de una app puede no ofrecer esa opción ahí, así que busca también en la app un ajuste de conexión siempre activa o de kill switch.</li>
+<li>Instala Tor Browser para Android desde Google Play, F-Droid o el sitio web del Proyecto Tor. Necesita Android 8.0 o posterior y oculta tu dirección al navegar en esa app.</li>
+<li>Pasa del Wi-Fi a los datos móviles. Obtienes una dirección distinta, aunque eso no la oculta a tu operador.</li>
+</ol>
+<p>El ajuste DNS privado de Android no oculta tu IP. Google dice que solo protege las preguntas y respuestas de DNS y que no puede proteger nada más, así que los sitios web siguen viendo tu dirección.</p>
+
+<h2>¿Qué no oculta tu dirección IP?</h2>
+<ul>
+<li>La navegación privada o el modo incógnito solo hacen que tu navegador no guarde los sitios que visitaste una vez que cierras todas las ventanas privadas. La <a href="https://support.google.com/chrome/answer/95464?hl=en" rel="noopener">página de ayuda de Chrome</a> dice que los sitios que visitas y quien gestiona tu red pueden seguir viendo tu actividad. Los sitios web siguen viendo tu dirección IP.</li>
+<li>Borrar las cookies o cambiar de navegador no cambia nada de tu IP.</li>
+<li>Reiniciar el módem o pedir a tu proveedor una dirección nueva puede cambiar la dirección, pero no la oculta. Sigue siendo una dirección de tu proveedor en tu región.</li>
+<li>La NAT de tu router oculta a internet las direcciones IPv4 privadas de tus dispositivos, pero tu dirección pública sigue siendo visible. Consulta <a href="/learn/public-vs-private-ip-address">direcciones IP públicas y privadas</a>.</li>
+</ul>
+
+<h2>Cómo comprobar que funcionó</h2>
+<ol>
+<li>Abre nuestro <a href="/">comprobador de IP</a> sin el método activado y anota tu dirección, tu ubicación y tu red.</li>
+<li>Activa el método y vuelve a cargar la página. La dirección, la ubicación y la red deberían ser distintas, aunque con Relay privado la ubicación puede quedarse cerca de la tuya. Por ejemplo, si antes la línea de red mostraba tu proveedor doméstico y tu ciudad, con una VPN activada debería mostrar la red de alojamiento de la empresa de la VPN y la ciudad del servidor que elegiste.</li>
+<li>Mira las líneas IPv4 e IPv6. Si una de ellas sigue mostrando tu dirección real, esa parte de tu tráfico se está filtrando por fuera del túnel.</li>
+<li>Ejecuta el <a href="/webrtc">test de fugas WebRTC</a>.</li>
+<li>Usa la <a href="/reputation">comprobación de reputación de IP</a> para ver cómo se ve tu nueva dirección. Una dirección de VPN normalmente aparece como red de alojamiento, y eso es lo esperado.</li>
+</ol>
+
+<h3>Comprueba IPv4 e IPv6 por separado desde una terminal</h3>
+<p>Una VPN que solo gestiona IPv4 puede enviar tu tráfico IPv6 directamente por fuera del túnel. El <a href="https://www.rfc-editor.org/rfc/rfc7359.html" rel="noopener">RFC 7359</a> describe esta fuga: en una conexión con IPv4 e IPv6, los paquetes hacia destinos IPv6 salen sin cifrar por tu router normal. Pide cada tipo de dirección por separado:</p>
+<pre><code>curl -4 https://ipcomet.com/api/ip
+curl -6 https://ipcomet.com/api/ip</code></pre>
+<p>Con la VPN activada, las dos líneas deberían mostrar direcciones que pertenecen a la VPN. Si la segunda línea muestra una dirección de tu propio proveedor, IPv6 se está filtrando. Activa la protección contra fugas de IPv6 de la VPN o prueba con otro proveedor.</p>
+<p>Esta comprobación es para una VPN, que cubre todo el dispositivo. Tor Browser, Relay privado y un proxy configurado en un navegador no llevan el tráfico de curl, así que para esos métodos usa el comprobador de IP y el test de WebRTC dentro de ese navegador.</p>
+<p>Probamos los dos comandos el 2 de noviembre de 2026 en un Mac (curl 8.7.1) con conexión por cable, sin VPN y sin dirección IPv6 pública. Los dos devolvieron la misma dirección IPv4. Añadir <code>-v</code> mostró el motivo: macOS respondió a la consulta IPv6 con una dirección IPv4 mapeada que empezaba por <code>::ffff:</code>, así que la petición <code>-6</code> salió igualmente por IPv4. En un Mac, una dirección IPv4 en la segunda línea significa que la conexión no tiene IPv6 operativo, no que IPv6 se esté filtrando. Con IPv6 real, la segunda línea muestra una dirección escrita con dos puntos.</p>
+
+<h2>¿Qué no consigues al ocultar tu IP?</h2>
+<p>No te hace anónimo. Los sitios pueden seguir reconociéndote por tus inicios de sesión, tus cookies y la huella digital de tu navegador, que puedes inspeccionar en nuestra página <a href="/browser">Info del navegador</a>. Tampoco te protege del malware ni del phishing. Las leyes sobre las VPN y Tor cambian de un país a otro, y ninguna de estas herramientas hace legal un acto ilegal, así que consulta las normas del lugar donde vives.</p>
+
+<h2>¿Qué método deberías elegir?</h2>
+<ul>
+<li>Privacidad diaria en todos tus dispositivos: una VPN que cumpla la lista de comprobación anterior.</li>
+<li>Máximo anonimato al navegar: Tor Browser.</li>
+<li>Un cambio de dirección rápido y puntual: un punto de acceso móvil.</li>
+<li>Usuarios de Apple que usan sobre todo Safari: Relay privado de iCloud.</li>
+</ul>
+<p>Para ver en conjunto lo que una dirección revela de ti, lee <a href="/learn/can-someone-track-you-by-ip-address">¿pueden rastrearte por tu dirección IP?</a></p>
+
+<h2>Preguntas frecuentes</h2>
+<h3>¿Una VPN oculta tu dirección IP?</h3>
+<p>Sí, a los sitios web y servicios que visitas, que ven en su lugar la dirección del servidor VPN. No oculta tu dirección a la empresa de la VPN, que ve la real, y tu proveedor de internet puede seguir viendo que estás conectado a una VPN. Para confirmar que funciona en tu conexión, sigue los pasos de <a href="/learn/is-my-vpn-working">¿funciona mi VPN?</a></p>
+<h3>¿Mi proveedor de internet puede ver mi dirección IP si uso una VPN?</h3>
+<p>Sí. Tu proveedor te asignó la dirección y transporta cada paquete, incluido el túnel hacia el servidor VPN. Con la VPN activada, ve a qué servidor VPN te conectas y cuántos datos envías, pero no los sitios que van dentro del túnel.</p>
+<h3>¿Cómo oculto mi dirección IP en el teléfono?</h3>
+<p>Instala una app de VPN y activa su opción de conexión siempre activa o su kill switch. En un iPhone también puedes usar Relay privado con iCloud+ y Limitar rastreo de dirección IP, y en Android Tor Browser oculta tu dirección al navegar. Las secciones sobre iPhone y Android de más arriba explican los pasos.</p>
+<h3>¿Ocultar mi dirección IP hará que deje de cambiar?</h3>
+<p>No. Tu proveedor sigue asignando tu dirección real y puede cambiarla tanto si la ocultas como si no. Para tener una dirección que no cambie, pide a tu proveedor una IP estática.</p>
+
+<h2>Fuentes y lecturas adicionales</h2>
+<ul><li><a href="https://www.rfc-editor.org/rfc/rfc8200.html" rel="noopener">RFC 8200: Internet Protocol, Version 6 (IPv6) Specification (IETF)</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc791.html" rel="noopener">RFC 791: Internet Protocol (IETF, septiembre de 1981)</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc4301.html" rel="noopener">RFC 4301: Security Architecture for the Internet Protocol (IETF)</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc7359.html" rel="noopener">RFC 7359: Layer 3 VPN Tunnel Traffic Leakages in Dual-Stack Hosts/Networks (IETF, agosto de 2014)</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc8828.html" rel="noopener">RFC 8828: WebRTC IP Address Handling Requirements (IETF)</a></li><li><a href="https://web.archive.org/web/20260926112952/https://www.ftc.gov/business-guidance/blog/2018/02/market-vpn-app" rel="noopener">Federal Trade Commission: In the market for a VPN app? (febrero de 2018)</a></li><li><a href="https://support.torproject.org/tor-browser/getting-started/about-tor-browser/" rel="noopener">Tor Project: About Tor Browser</a></li><li><a href="https://community.torproject.org/relay/types-of-relays/" rel="noopener">Tor Project: Types of relays on the Tor network</a></li><li><a href="https://support.torproject.org/tor-browser/getting-started/installing/" rel="noopener">Tor Project: Installing Tor Browser (Android e iOS)</a></li><li><a href="https://support.apple.com/en-us/102602" rel="noopener">Apple: About iCloud Private Relay</a></li><li><a href="https://support.apple.com/guide/icloud/set-up-icloud-private-relay-mm7dc25cb68f" rel="noopener">Apple: Set up iCloud Private Relay on all your devices</a></li><li><a href="https://www.apple.com/icloud/docs/iCloud_Private_Relay_Overview_Dec2021.pdf" rel="noopener">Apple: iCloud Private Relay Overview (diciembre de 2021, PDF)</a></li><li><a href="https://support.apple.com/en-us/102022" rel="noopener">Apple: Manage iCloud Private Relay for specific websites, networks or system settings</a></li><li><a href="https://support.apple.com/guide/mac-help/wi-fi-settings-on-mac-mh11935/mac" rel="noopener">Apple: Wi-Fi settings on Mac (Limit IP Address Tracking)</a></li><li><a href="https://support.google.com/android/answer/9089766?hl=en" rel="noopener">Ayuda de Android: Connect to a virtual private network (VPN) on Android</a></li><li><a href="https://support.google.com/android/answer/9654714?hl=en" rel="noopener">Ayuda de Android: Manage advanced network settings (DNS privado)</a></li><li><a href="https://support.google.com/chrome/answer/95464?hl=en" rel="noopener">Ayuda de Google Chrome: Browse in Incognito mode</a></li><li><a href="https://support.torproject.org/tor-browser/general/website-blocking-tor-exits/" rel="noopener">Tor Project: Website blocking access over Tor</a></li></ul>
+`,
+
+  "ipv4-vs-ipv6": `
+<p>IPv4 e IPv6 son las dos versiones del protocolo de internet (Internet Protocol). Las dos dan a los dispositivos una <a href="/learn/what-is-an-ip-address">dirección IP</a> para que puedan comunicarse entre sí. IPv4 es la original y se está quedando sin espacio. IPv6 es el estándar más reciente, con una reserva de direcciones muchísimo mayor.</p>
+
+<h2>Las principales diferencias</h2>
+<div class="tw"><table><tbody>
+<tr><th>Característica</th><th>IPv4</th><th>IPv6</th></tr>
+<tr><td>Tamaño de la dirección</td><td>32 bits</td><td>128 bits</td></tr>
+<tr><td>Total de direcciones</td><td>Unos 4300 millones</td><td>Unos 340 sextillones (3,4 × 10<sup>38</sup>)</td></tr>
+<tr><td>Cómo se escribe</td><td>En decimal, con puntos: <code>192.0.2.1</code></td><td>En hexadecimal, con dos puntos: <code>2001:db8::1</code></td></tr>
+<tr><td>Uso compartido de direcciones (NAT)</td><td>Muy habitual</td><td>Rara vez necesario</td></tr>
+<tr><td>Subred doméstica típica</td><td>/24</td><td>/64</td></tr>
+</tbody></table></div>
+
+<h2>¿Por qué existe IPv6?</h2>
+<p>Cuando se diseñó IPv4, a principios de la década de 1980, 4300 millones de direcciones parecían más que suficientes. Luego llegaron los teléfonos, los portátiles, los televisores y los sensores. La reserva central de direcciones IPv4 libres se agotó en 2011, y desde entonces a los registros regionales también les quedan pocas. Los proveedores se las arreglan compartiendo una sola dirección IPv4 pública entre muchos clientes mediante NAT de grado operador, y comprando y vendiendo bloques ya existentes. Un router doméstico hace el mismo tipo de reparto, y por eso un servidor de juegos o una cámara que tengas en casa suele necesitar <a href="/learn/what-is-port-forwarding">redirección de puertos</a> antes de que alguien en internet pueda acceder a ellos.</p>
+<p>IPv6 resuelve la escasez de raíz. Además, simplifica el enrutamiento, elimina la necesidad de la mayor parte de la traducción de direcciones y se diseñó pensando en las redes modernas.</p>
+
+<h2>¿Son compatibles IPv4 e IPv6?</h2>
+<p>No directamente. Un dispositivo que solo habla IPv4 no puede comunicarse con otro que solo habla IPv6. En la práctica, la mayoría de las redes funcionan con <strong>doble pila</strong> (dual stack), lo que significa que un dispositivo tiene una dirección IPv4 y otra IPv6 y usa la que mejor funcione. Tu navegador suele probar primero IPv6 y, si no responde, recurre a IPv4 en una fracción de segundo.</p>
+
+<h2>¿Cuál estoy usando?</h2>
+<p>Abre nuestra herramienta <a href="/">Mi IP</a>. La dirección grande de arriba es la que usó tu navegador, y las dos líneas de debajo muestran si también tienes una dirección IPv4 y una IPv6. Si en la línea de IPv6 aparece &ldquo;No detectada&rdquo;, lo más probable es que tu proveedor o tu router no lo haya activado.</p>
+
+<h2>¿Importa para la privacidad?</h2>
+<p>Un poco. Hay tantas direcciones IPv6 que cada dispositivo puede tener su propia dirección pública, lo que podría facilitar el rastreo. Para limitarlo, los sistemas operativos usan <em>extensiones de privacidad</em> que generan direcciones temporales y rotativas para las conexiones salientes. Si usas una VPN, asegúrate de que cubra las dos versiones; si no, una de ellas puede saltarse el túnel. Nuestro <a href="/webrtc">Test de fugas WebRTC</a> puede ayudarte a detectar problemas.</p>
+
+<h2>¿Tengo que hacer algo?</h2>
+<p>Normalmente no. Si tu proveedor admite IPv6, lo más probable es que tu router lo use automáticamente. Si gestionas servidores, asegúrate de que tu DNS tenga tanto un registro A como un registro AAAA, y de que las reglas de tu cortafuegos cubran las dos versiones. Consulta <a href="/learn/dns-records-explained">registros DNS explicados</a>.</p>
+
+<h2>Fuentes y lecturas adicionales</h2>
+<ul><li><a href="https://www.rfc-editor.org/rfc/rfc791.html" rel="noopener">RFC 791: Internet Protocol (IETF)</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc8200.html" rel="noopener">RFC 8200: Internet Protocol, Version 6 (IPv6) Specification (IETF)</a></li><li><a href="https://www.google.com/intl/en/ipv6/statistics.html" rel="noopener">Google: estadísticas de adopción de IPv6</a></li></ul>
+`,
+
+  "how-to-change-your-ip-address": `
+<p>Para <strong>cambiar tu dirección IP</strong>, reinicia el router, cámbiate a otra red, usa una VPN o pide una nueva a tu proveedor de internet. Cuál funciona depende de a qué dirección te refieras: la dirección pública que ven los sitios web pertenece a tu router y a tu proveedor, mientras que la dirección privada de tu equipo te la da tu router. Esta guía cubre las dos, y puedes comprobar el resultado en nuestra herramienta <a href="/">Mi IP</a>.</p>
+
+<h2>Comparación rápida</h2>
+<div class="tw"><table><tbody>
+<tr><th>Método</th><th>¿Cambia lo que ven los sitios web?</th><th>Tiempo</th><th>Precio</th></tr>
+<tr><td>Reiniciar el router</td><td>A veces</td><td>Minutos</td><td>Gratis</td></tr>
+<tr><td>Cambiar de red (datos móviles, otra red Wi-Fi)</td><td>Sí, mientras sigas conectado</td><td>Segundos</td><td>Gratis</td></tr>
+<tr><td>Activar y desactivar el modo avión (datos móviles)</td><td>A menudo</td><td>Segundos</td><td>Gratis</td></tr>
+<tr><td>VPN</td><td>Sí</td><td>Segundos</td><td>Normalmente de pago</td></tr>
+<tr><td>Proxy o Tor</td><td>Sí, para ese navegador o esa aplicación</td><td>Segundos</td><td>Gratis o de pago</td></tr>
+<tr><td>Pedírselo a tu proveedor</td><td>Sí</td><td>De horas a días</td><td>Varía</td></tr>
+<tr><td>Cambiar la IP local en los ajustes del dispositivo</td><td>No</td><td>Minutos</td><td>Gratis</td></tr>
+</tbody></table></div>
+
+<h2>1. Reinicia tu router</h2>
+<p>La mayoría de las conexiones domésticas reciben del proveedor una dirección pública dinámica. El RFC 2131 llama a esto asignación dinámica: la dirección se entrega durante un tiempo limitado, lo que se conoce como concesión. Un router que se vuelve a conectar suele pedir otra vez su dirección anterior, y por eso un reinicio rápido a menudo te deja con la misma. Desenchufa el módem y el router y déjalos apagados más tiempo, una hora o toda la noche, para que la concesión pueda caducar; después vuelve a enchufarlos y comprueba tu dirección en nuestra herramienta <a href="/">Mi IP</a>. Nuestra guía sobre <a href="/learn/why-does-my-ip-address-change">por qué cambian las direcciones IP</a> explica las concesiones con más detalle.</p>
+
+<h2>2. Cámbiate a otra red</h2>
+<p>Cada red tiene su propia dirección pública. Si desactivas el Wi-Fi del teléfono y usas datos móviles, o te conectas al Wi-Fi de un amigo o a un punto de acceso, obtienes al instante una dirección distinta, que dura mientras sigas conectado.</p>
+
+<h2>3. Cambia tu IP en un teléfono</h2>
+<p>Con datos móviles, activar el modo avión unos segundos y desactivarlo de nuevo hace que el teléfono se vuelva a conectar al operador, que a menudo le asigna una dirección nueva. Muchos operadores comparten direcciones entre sus clientes mediante <a href="/learn/what-is-cgnat">NAT de grado operador</a>, así que es posible que otras personas también usen la dirección que ves. Con Wi-Fi, la dirección pública pertenece al router, así que los ajustes del teléfono no pueden cambiarla.</p>
+
+<h2>4. Usa una VPN</h2>
+<p>Una VPN envía tu tráfico a través del servidor de la empresa de VPN, así que los sitios web ven la dirección del servidor en lugar de la tuya, y puedes elegir otro país en segundos. Así es también como se cambia la IP a la de otro país. El proveedor de VPN puede ver el tráfico que antes veía tu proveedor de internet, así que elige uno de confianza. Después de conectarte, compruébala con nuestra <a href="/learn/is-my-vpn-working">guía para comprobar tu VPN</a> y con el <a href="/webrtc">Test de fugas WebRTC</a>.</p>
+
+<h2>5. Usa un proxy o Tor</h2>
+<p>Un proxy reenvía las solicitudes de un navegador o de una aplicación a través de otro servidor, y el Tor Browser las envía a través de varios repetidores gestionados por voluntarios. Los dos cambian la dirección que ven los sitios web, pero solo para el tráfico que envías a través de ellos. Algunos sitios web bloquean Tor y muchos proxies gratuitos. Si usas un proxy, nuestro <a href="/proxy-checker">Comprobador de proxy</a> muestra qué dirección y qué ubicación te da.</p>
+
+<h2>6. Pídeselo a tu proveedor de internet</h2>
+<p>El soporte técnico a menudo puede asignarte una nueva dirección dinámica y, si tienes una dirección estática, puede darte otra distinta. Es la solución más limpia cuando necesitas una dirección realmente nueva, por ejemplo después de un ataque contra la anterior o cuando esta ha acabado en una lista de bloqueo. Nuestra <a href="/learn/is-my-ip-address-blacklisted">guía sobre listas de bloqueo</a> explica cómo comprobarlo.</p>
+
+<h2>7. Cambia tu dirección IP local</h2>
+<p>A veces la dirección que necesitas cambiar es la privada que tu router le dio a tu equipo, por ejemplo para dar a una impresora o a una consola de videojuegos una dirección fija para la redirección de puertos. Esto no cambia lo que ven los sitios web.</p>
+<ul>
+<li>Windows 11: abre Configuración, luego Red e Internet, elige Wi-Fi o Ethernet y tu red, selecciona Editar junto a Asignación de IP y cambia de Automático (DHCP) a Manual. Nuestra <a href="/learn/change-ip-address-windows-11">guía de Windows 11</a> tiene todos los pasos.</li>
+<li>Mac: abre Ajustes del Sistema, luego Red, elige tu conexión y haz clic en Detalles y después en TCP/IP. Haz clic en Renovar cesión de DHCP para obtener una dirección nueva del router, o configura una manualmente.</li>
+<li>Cualquier dispositivo: una reserva DHCP en tu router le da al dispositivo la misma dirección cada vez, lo que suele ser mejor que una configuración manual.</li>
+</ul>
+<p>Ejecutar <code>ipconfig /release</code> y <code>ipconfig /renew</code> en Windows también renueva solo esta dirección privada.</p>
+
+<h2>¿Se puede cambiar la dirección IP en línea?</h2>
+<p>Ningún sitio web puede cambiar tu dirección IP por ti. Las páginas que prometen cambiarla en línea son o bien un proxy web, que cambia la dirección solo para las páginas que cargas a través de él, o bien un anuncio de una VPN. Para ver lo que cualquier sitio web ve ahora mismo, usa nuestra herramienta <a href="/">Mi IP</a>.</p>
+
+<h2>Comprueba que ha funcionado</h2>
+<ol>
+<li>Antes de empezar, anota la dirección que te muestra <a href="/">Mi IP</a>. Si no sabes qué dirección anotar, <a href="/learn/what-is-my-ip-address">cuál es mi dirección IP</a> explica cuál es la que ven los sitios web, y <a href="/learn/my-ip">cuál es mi IP</a> repasa cada línea que muestra el comprobador.</li>
+<li>Haz el cambio y vuelve a cargar la página. Mira tanto la línea de IPv4 como la de IPv6: una VPN que solo cubre IPv4 puede dejar visible tu dirección IPv6.</li>
+<li>Comprueba la nueva dirección con la herramienta <a href="/reputation">Reputación de IP</a> para asegurarte de que no está en ninguna lista de bloqueo.</li>
+</ol>
+
+<h2>Preguntas frecuentes</h2>
+<h3>¿Reiniciar el router cambia la dirección IP?</h3>
+<p>A veces. Tu proveedor puede volver a dar al router la misma dirección cuando se reconecta, porque la concesión no ha caducado. Si lo dejas apagado más tiempo, aumentan las probabilidades de obtener una nueva.</p>
+<h3>¿Por qué no cambia mi dirección IP?</h3>
+<p>O tienes una dirección estática, o tu proveedor sigue asignando la misma dirección dinámica a tu router, o estás detrás de NAT de grado operador y compartes una dirección que no cambia cuando te reconectas. Una VPN o una solicitud a tu proveedor funcionan en los tres casos.</p>
+<h3>¿Cambiar la dirección IP te hace anónimo?</h3>
+<p>No. Las cookies, los inicios de sesión y las huellas digitales del navegador siguen identificándote. Una dirección nueva solo impide que los sitios te relacionen con la anterior. Lee <a href="/learn/can-someone-track-you-by-ip-address">¿pueden rastrearte por tu dirección IP?</a> para ver el panorama completo.</p>
+<h3>¿Cada cuánto cambia sola una dirección IP?</h3>
+<p>Depende de tu proveedor. Algunos mantienen la misma dirección durante meses, y otros la cambian cada vez que te reconectas. Nuestra <a href="/learn/static-vs-dynamic-ip-address">guía sobre IP estáticas y dinámicas</a> explica cómo saber cuál tienes.</p>
+
+<h2>Fuentes y lecturas adicionales</h2>
+<ul><li><a href="https://www.rfc-editor.org/rfc/rfc2131.html" rel="noopener">RFC 2131: Dynamic Host Configuration Protocol, asignación dinámica y concesiones (IETF)</a></li><li><a href="https://support.microsoft.com/en-us/windows/experience/connectivity-networking/essential-network-settings-and-tasks-in-windows" rel="noopener">Soporte técnico de Microsoft: Essential network settings and tasks in Windows</a></li><li><a href="https://support.apple.com/guide/mac-help/renew-ip-address-dhcp-server-mac-mchlp1545/mac" rel="noopener">Soporte técnico de Apple: Renew the DHCP lease on Mac</a></li><li><a href="https://www.torproject.org/" rel="noopener">The Tor Project</a></li></ul>
+`,
+
+  "find-router-ip-address": `
+<p>La dirección IP de tu router, también llamada <a href="/learn/what-is-my-default-gateway">puerta de enlace predeterminada</a>, es la dirección que escribes en un navegador para abrir la página de configuración del router. La necesitas para cambiar la contraseña del Wi-Fi, configurar la redirección de puertos o resolver un problema de conexión. Aquí tienes cómo encontrarla en cada dispositivo.</p>
+
+<h2>Las direcciones de router más habituales</h2>
+<p>Prueba primero con estas. Una de ellas funciona en la mayoría de los routers domésticos:</p>
+<ul>
+<li><code>192.168.0.1</code></li>
+<li><code>192.168.1.1</code></li>
+<li><code>10.0.0.1</code></li>
+<li><code>192.168.1.254</code></li>
+<li><code>192.168.100.1</code> (algunos módems de cable)</li>
+</ul>
+<p>La dirección exacta y los datos de acceso predeterminados suelen venir impresos en una etiqueta en la parte trasera o inferior del router.</p>
+
+<h2>En Windows</h2>
+<ol>
+<li>Abre el Símbolo del sistema (pulsa la tecla Windows, escribe <code>cmd</code> y pulsa Enter).</li>
+<li>Ejecuta <code>ipconfig</code>.</li>
+<li>Busca <strong>Puerta de enlace predeterminada</strong> en tu conexión activa. Ese es tu router.</li>
+</ol>
+
+<h2>En un Mac</h2>
+<p>Abre <strong>Ajustes del Sistema</strong>, elige <strong>Red</strong>, selecciona tu conexión y haz clic en <strong>Detalles</strong>, y después abre <strong>TCP/IP</strong>. El campo <strong>Router</strong> es la dirección. En Terminal, <code>route -n get default | grep gateway</code> también la muestra.</p>
+
+<h2>En un iPhone o iPad</h2>
+<p>Ve a <strong>Ajustes</strong>, toca <strong>Wi-Fi</strong>, toca el <strong>(i)</strong> junto a tu red y lee la línea <strong>Router</strong>.</p>
+
+<h2>En Android</h2>
+<p>Abre <strong>Ajustes</strong>, luego <strong>Wi-Fi</strong>, y toca la red a la que estás conectado. La entrada <strong>Puerta de enlace</strong> o <strong>Router</strong> es la dirección. En algunos teléfonos primero tienes que tocar <strong>Avanzado</strong>.</p>
+
+<h2>En Linux</h2>
+<p>Ejecuta <code>ip route | grep default</code>. La dirección que aparece después de <code>via</code> es la de tu router.</p>
+
+<h2>Inicia sesión en tu router</h2>
+<ol>
+<li>Escribe la dirección en tu navegador, por ejemplo <code>http://192.168.1.1</code>.</li>
+<li>Introduce el usuario y la contraseña de la etiqueta del router, o los que hayas configurado tú.</li>
+<li>Cambia de inmediato la contraseña de administrador predeterminada. Los valores predeterminados sin cambiar son una vía habitual para comprometer un router.</li>
+</ol>
+
+<h2>IP del router frente a tu IP pública</h2>
+<p>Son direcciones distintas. La dirección del router es privada y solo funciona dentro de tu red doméstica. Tu dirección pública es la que ve internet, y puedes consultarla en nuestra herramienta <a href="/">Mi IP</a>. Si quieres saber por qué son diferentes, lee <a href="/learn/public-vs-private-ip-address">direcciones IP públicas y privadas</a>.</p>
+
+<h2>Qué hacer a continuación</h2>
+<ul>
+<li>Para abrir un puerto para un juego o un servidor, sigue la guía <a href="/learn/what-is-port-forwarding">qué es la redirección de puertos</a> y después confírmalo con el <a href="/port">Comprobador de puertos</a>.</li>
+<li>Para encontrar otros dispositivos de tu red, como una impresora, consulta <a href="/learn/find-printer-ip-address">cómo encontrar la dirección IP de una impresora</a>.</li>
+<li>Para comprobar el rendimiento de tu conexión, haz el <a href="/speed-test">Test de velocidad</a> o el <a href="/ping">Test de ping</a>.</li>
+</ul>
+
+<h2>Fuentes y lecturas adicionales</h2>
+<ul><li><a href="https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/ipconfig" rel="noopener">Microsoft: referencia del comando ipconfig</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc1918.html" rel="noopener">RFC 1918: Address Allocation for Private Internets (IETF)</a></li></ul>
+`,
 };
