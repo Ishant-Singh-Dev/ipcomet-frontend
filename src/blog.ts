@@ -242,6 +242,7 @@ export function privacyPage(origin: string, loc: Locale = "en"): Rendered {
 <li><strong>Blocklists and the Tor exit list.</strong> The IP reputation tool checks the address you give it (or your own, if you leave it empty) against five public DNS blocklists: SpamCop, DroneBL, Passive Spam Block List, s5h.net and UCEPROTECT. It also downloads the Tor Project's public list of exit nodes.</li>
 <li><strong>STUN.</strong> The WebRTC test asks stun.cloudflare.com for your public address from your browser, the same way a video-call site would.</li>
 <li><strong>Cloudflare speed servers.</strong> The speed and ping tests send and receive their test data directly between your browser and speed.cloudflare.com, Cloudflare's own speed-test servers. They see your IP address, like any website you visit, and the requests carry no cookies. If they cannot be reached, the tests fall back to our own server.</li>
+<li><strong>Sites you test.</strong> When you use the redirect checker, the SSL checker or the website ping, our server connects to the site you enter from Cloudflare&rsquo;s network. That site sees a Cloudflare address, not yours.</li>
 <li><strong>Google Analytics (only if you accept).</strong> After you click Accept in the banner, your browser loads Google Analytics from googletagmanager.com and sends visit data to google-analytics.com, as described under Cookies and analytics above. Google may process it on servers outside your country. If you decline, none of this happens.</li>
 </ul>
 <h2>Proxy checker</h2>

@@ -374,7 +374,8 @@ export function renderPage(o: PageOptions): string {
   const title = full.length > 60 ? o.title : full;
   const active = (id: string) => (id === o.id ? ' aria-current="page"' : "");
 
-  const tools = TOOLS.map((x) => localTool(x, loc));
+  // English-only tools are left out of translated pages, so their menus stay in one language.
+  const tools = TOOLS.filter((x) => loc === "en" || !x.enOnly).map((x) => localTool(x, loc));
   const main = ["lookup", "dns", "whois", "speed"].map((id) => tools.find((x) => x.id === id)!);
   const dnav =
     main.map((x) => `<a href="${toolHref(x, loc)}"${active(x.id)}>${esc(x.name)}</a>`).join("") +
@@ -515,7 +516,7 @@ export const articleCards = (slugs?: string[], big = false, loc: Locale = "en") 
 };
 
 export const toolCards = (ids?: string[], loc: Locale = "en") => {
-  const all = TOOLS.map((x) => localTool(x, loc));
+  const all = TOOLS.filter((x) => loc === "en" || !x.enOnly).map((x) => localTool(x, loc));
   const list = ids ? ids.map((i) => all.find((x) => x.id === i)!).filter(Boolean) : all.filter((x) => x.id !== "ip");
   return `<div class="tools">${list.map((x) => `<a class="tool" href="${toolHref(x, loc)}"><b>${esc(x.name)}</b><span>${esc(x.desc)}</span></a>`).join("")}</div>`;
 };

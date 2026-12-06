@@ -377,6 +377,31 @@ function redirectsUi(lt: Tr): string {
 <div id="out" aria-live="polite"></div>`);
 }
 
+function ipv6Ui(lt: Tr): string {
+  return ui(`<div class="actions" style="justify-content:flex-start;margin:0"><button class="btn pri" id="go" type="button">${esc(lt("Run test"))}</button></div>
+<div id="out" aria-live="polite"><p class="note">${esc(lt("Testing your connection…"))}</p></div>`);
+}
+
+function webPingUi(lt: Tr): string {
+  return ui(`<form class="row" id="f" autocomplete="off"><input id="q" name="q" placeholder="example.com" aria-label="${esc(lt("Website"))}" inputmode="url" autocapitalize="off" spellcheck="false" required><button class="btn pri" type="submit">${esc(lt("Ping"))}</button></form>
+<div class="chips"><button class="chip" type="button" data-fill="google.com">google.com</button><button class="chip" type="button" data-fill="wikipedia.org">wikipedia.org</button><button class="chip" type="button" data-fill="github.com">github.com</button></div>
+<div id="out" aria-live="polite"></div>`);
+}
+
+function sslUi(lt: Tr): string {
+  return ui(`<form class="row" id="f" autocomplete="off"><input id="q" name="q" placeholder="example.com" aria-label="${esc(lt("Domain"))}" inputmode="url" autocapitalize="off" spellcheck="false" required><button class="btn pri" type="submit">${esc(lt("Check"))}</button></form>
+<div class="chips"><button class="chip" type="button" data-fill="github.com">github.com</button><button class="chip" type="button" data-fill="wikipedia.org">wikipedia.org</button><button class="chip" type="button" data-fill="expired.badssl.com">expired.badssl.com</button></div>
+<div id="out" aria-live="polite"></div>`);
+}
+
+function randomIpUi(lt: Tr): string {
+  return ui(`<form class="row" id="f" autocomplete="off"><input id="n" name="n" type="number" min="1" max="100" value="10" style="flex:0 1 110px" aria-label="${esc(lt("How many addresses"))}" required>
+<select id="ver" aria-label="${esc(lt("IP version"))}"><option value="4">IPv4</option><option value="6">IPv6</option></select>
+<select id="kind" aria-label="${esc(lt("Address type"))}"><option value="public">${esc(lt("Public"))}</option><option value="private">${esc(lt("Private"))}</option><option value="doc">${esc(lt("Documentation (safe for examples)"))}</option></select>
+<button class="btn pri" type="submit">${esc(lt("Generate"))}</button></form>
+<div id="out" aria-live="polite"></div>`);
+}
+
 function emailHeadersUi(lt: Tr): string {
   return ui(`<form id="f" autocomplete="off"><textarea id="q" name="q" rows="8" placeholder="${esc(lt("Paste the full headers of an email (in Gmail: More, then Show original)"))}" aria-label="${esc(lt("Email headers"))}" spellcheck="false" required></textarea>
 <div class="row"><button class="btn pri" type="submit">${esc(lt("Analyze"))}</button></div></form>
@@ -396,7 +421,7 @@ const LEADS: Record<string, string> = {
   port: "Check whether a TCP port is reachable on your public IP. Handy for port forwarding and game servers.",
   speed: "Measure download, upload, idle latency and latency under load (bufferbloat) between your device and Cloudflare's nearest edge.",
   webrtc: "Browsers can reveal your real IP through WebRTC, even behind a VPN. Run the check to see what is exposed.",
-  subnet: "Work out network ranges, masks and usable hosts for any IPv4 or IPv6 CIDR block.",
+  subnet: "An IP calculator for any IPv4 or IPv6 CIDR block: network range, masks and usable hosts.",
   mac: "Find the manufacturer behind any MAC address or OUI, check a whole list at once, and see whether an address is a randomized private one.",
   dmarc: "Check any domain's DMARC record against the current standard, RFC 9989, with SPF, DKIM, MX and MTA-STS in the same report.",
   spf: "Validate a domain's SPF record, count its DNS lookups against the limit of 10, and follow every include.",
@@ -406,6 +431,10 @@ const LEADS: Record<string, string> = {
   download: "Work out how long a download takes at your internet speed, or the speed you need to finish it in time.",
   asn: "Find who runs an autonomous system, every IP prefix it announces, or the ASN behind any IP address.",
   redirects: "Follow a URL through every redirect and see each status code, destination and timing.",
+  ipv6: "See whether your connection works over IPv6, your IPv6 address, and which protocol your browser picks.",
+  "website-ping": "Send four HTTP requests to any website from Cloudflare's network and see how fast it answers.",
+  ssl: "Check any website's SSL certificate: issuer, expiry date, covered names, key strength and chain.",
+  "random-ip": "Generate random IPv4 or IPv6 addresses from public, private or documentation ranges.",
   "email-headers": "Paste an email's raw headers to trace the servers it passed through, find the sender's IP, and read its SPF, DKIM and DMARC results.",
 };
 
@@ -432,6 +461,10 @@ const H1: Record<string, string> = {
   download: "Download Time Calculator",
   asn: "ASN Lookup",
   redirects: "Redirect Checker",
+  ipv6: "IPv6 Test",
+  "website-ping": "Ping a Website",
+  ssl: "SSL Certificate Checker",
+  "random-ip": "Random IP Address Generator",
   "email-headers": "Email Header Analyzer",
 };
 
@@ -447,9 +480,9 @@ const RELATED_TOOLS: Record<string, string[]> = {
   browser: ["headers", "webrtc", "lookup"],
   port: ["ping", "speed", "lookup"],
   speed: ["ping", "proxy-checker", "port"],
-  ping: ["speed", "port", "dns"],
+  ping: ["speed", "website-ping", "port"],
   webrtc: ["reputation", "proxy-checker", "browser"],
-  subnet: ["lookup", "reputation", "port"],
+  subnet: ["random-ip", "lookup", "port"],
   mac: ["subnet", "lookup", "browser"],
   dmarc: ["spf", "dkim", "mx"],
   spf: ["dmarc", "dkim", "mx"],
@@ -458,7 +491,11 @@ const RELATED_TOOLS: Record<string, string[]> = {
   propagation: ["dns", "whois", "mx"],
   download: ["speed", "ping", "subnet"],
   asn: ["lookup", "whois", "reputation"],
-  redirects: ["headers", "dns", "propagation"],
+  redirects: ["ssl", "headers", "dns"],
+  ipv6: ["webrtc", "speed", "lookup"],
+  "website-ping": ["ping", "redirects", "ssl"],
+  ssl: ["redirects", "headers", "dns"],
+  "random-ip": ["subnet", "lookup", "reputation"],
   "email-headers": ["dmarc", "spf", "reputation"],
 };
 
@@ -517,6 +554,10 @@ export function toolPage(id: string, origin: string, ctx: ToolPageContext = {}, 
     asn: () => asnUi(lt),
     redirects: () => redirectsUi(lt),
     "email-headers": () => emailHeadersUi(lt),
+    ipv6: () => ipv6Ui(lt),
+    "website-ping": () => webPingUi(lt),
+    ssl: () => sslUi(lt),
+    "random-ip": () => randomIpUi(lt),
   };
 
   // Guides whose main tool is this page come first, then the others that use it.

@@ -1385,7 +1385,8 @@ curl -6 https://ipcomet.com/api/ip</code></pre>
 </tbody></table></div>
 <p>The last row matters most. Your MAC address does not travel beyond your router, so websites never see it. The address they do see is on our <a href="/">IP checker</a>. If you want to understand the two kinds of IP address as well, read <a href="/learn/public-vs-private-ip-address">public vs private IP addresses</a>.</p>
 
-<h2>How to find your MAC address</h2>
+<h2>What is my MAC address? How to find it</h2>
+<p>Websites, this one included, cannot read your MAC address: it is used only on your local network and is not sent across the internet. The one exception is an IPv6 address built from the MAC with the older EUI-64 method, which most current systems have replaced with random addresses. To see your MAC address, read it from the device itself.</p>
 <h3>Windows</h3>
 <p>Open Command Prompt and run <code>ipconfig /all</code>. The <strong>Physical Address</strong> line under your adapter is the MAC address. The command <code>getmac /v</code> gives a shorter list.</p>
 <h3>macOS</h3>

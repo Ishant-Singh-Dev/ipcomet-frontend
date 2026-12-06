@@ -147,6 +147,10 @@ export const TOOL_FAQ: Record<string, Faq[]> = {
   ],
   dns: [
     {
+      q: "Is this an online nslookup or dig?",
+      a: "Yes. It answers the same questions as the nslookup and dig commands, without a terminal: enter a domain, pick the record type and the resolver, and it returns the live records. For the PTR record of an IP address, use the reverse DNS tool.",
+    },
+    {
       q: "How do I do a reverse DNS lookup?",
       a: "Enter an IP address instead of a domain name. The tool builds the matching in-addr.arpa (IPv4) or ip6.arpa (IPv6) name and returns the PTR record, which is the hostname the owner has assigned to that address, if any. Mail servers rely on reverse DNS to check senders.",
     },
@@ -224,7 +228,7 @@ export const TOOL_FAQ: Record<string, Faq[]> = {
   subnet: [
     {
       q: "Is this a CIDR calculator?",
-      a: "Yes. Enter any IPv4 or IPv6 address with a prefix length, such as 10.0.0.0/20, and it returns the network address, broadcast address, subnet mask, wildcard mask, first and last usable host and the number of hosts. It works as a subnet mask calculator and an IP range calculator too.",
+      a: "Yes. Enter any IPv4 or IPv6 address with a prefix length, such as 10.0.0.0/20, and it returns the network address, broadcast address, subnet mask, wildcard mask, first and last usable host and the number of hosts. It works as an IP calculator, a subnet mask calculator and an IP range calculator too.",
     },
     {
       q: "How do I calculate a subnet mask?",
@@ -423,6 +427,78 @@ export const TOOL_FAQ: Record<string, Faq[]> = {
       a: "Yes. The analysis runs in your browser and the headers are not sent to our server. Headers can contain your email address and internal server names, so avoid pasting them into tools that upload them.",
     },
   ],
+  ipv6: [
+    {
+      q: "How do I know if I have IPv6?",
+      a: "Run the test above. If it finds an IPv6 address, your connection supports IPv6. You can also check the device: on Windows run ipconfig and look for an IPv6 address that does not start with fe80, and on macOS or Linux run ifconfig or ip -6 addr and look for one that starts with 2 or 3. Addresses starting with fe80 only work on your local network.",
+    },
+    {
+      q: "Why does my browser use IPv4 when IPv6 works?",
+      a: "Browsers use a method called Happy Eyeballs (RFC 8305): they try IPv6 first, start an IPv4 attempt a fraction of a second later, and keep whichever connection is ready first. If IPv4 answers sooner on your network, the browser uses it. That is normal and does not mean IPv6 is broken.",
+    },
+    {
+      q: "How do I turn on IPv6?",
+      a: "Most providers that support IPv6 switch it on automatically. Open your router's settings, make sure IPv6 is enabled (it may be listed as native, DHCPv6 or SLAAC), restart the router and run the test again. If there is still no IPv6 address, your provider may not offer it yet, so ask them.",
+    },
+    {
+      q: "Can a VPN change the result?",
+      a: "Yes. Many VPNs carry only IPv4 and block IPv6 so it cannot leak around the tunnel, and then the test shows no IPv6 while the VPN is on. If the IPv6 address shown belongs to your own provider while the VPN is connected, your VPN is leaking IPv6 traffic.",
+    },
+  ],
+  "website-ping": [
+    {
+      q: "Is this the same as the ping command?",
+      a: "Not quite. The ping command sends ICMP echo packets and times the round trip to the server's network. This tool makes real HTTP requests and times them until the response headers arrive, which also includes the time the server takes to start answering. It works even when a server ignores ICMP, as many do.",
+    },
+    {
+      q: "Why is the first request often slower?",
+      a: "The first request includes the DNS lookup, opening the TCP connection and, for HTTPS, the TLS handshake. Later requests can reuse the open connection, so they show the server's own response time more directly.",
+    },
+    {
+      q: "Is the website down for everyone or just me?",
+      a: "If this tool gets answers, the site is up when reached from Cloudflare's network. If it still does not load for you, the problem is more likely your connection, your DNS or a block on your network. Try the DNS lookup tool, or another network such as mobile data.",
+    },
+    {
+      q: "Where are the requests sent from?",
+      a: "From the Cloudflare data center that handled your visit, usually the one nearest to you. Its code is shown under the results. Times measured from your own device can be higher or lower.",
+    },
+  ],
+  ssl: [
+    {
+      q: "What does this SSL checker check?",
+      a: "It shows the certificate's subject and issuer, the dates it is valid between, the names it covers, its key type and size, the signature algorithm and the rest of the chain the server sends. It flags an expired or not yet valid certificate, a name that does not match and a self-signed certificate, and for HTTPS it also tests whether a strict client accepts the certificate.",
+    },
+    {
+      q: "Why can't it show the certificate details for some sites?",
+      a: "There are two cases. Cloudflare does not let our checker open the raw connection it needs to sites that Cloudflare hosts, and some servers only accept TLS 1.3, which encrypts the certificate during the handshake. In both cases the tool still makes a normal HTTPS request and tells you whether the certificate is accepted.",
+    },
+    {
+      q: "When should I renew my certificate?",
+      a: "Well before the expiry date shown above. Certificates from Let's Encrypt and most hosting providers renew automatically, and this check is a quick way to confirm that the renewal happened and the new certificate is the one being served.",
+    },
+    {
+      q: "Is SSL the same as TLS?",
+      a: "SSL is the old name. Secure websites today use TLS, its successor, but the certificates are still widely called SSL certificates.",
+    },
+  ],
+  "random-ip": [
+    {
+      q: "Are these real IP addresses?",
+      a: "Public addresses are drawn from the real IPv4 space, or from the IPv6 global range 2000::/3, with reserved blocks left out, so many of them belong to someone's network. Do not use them to scan or contact hosts. For examples and test data, choose documentation addresses instead.",
+    },
+    {
+      q: "Which IP addresses are safe to use in examples?",
+      a: "The documentation ranges: 192.0.2.0/24, 198.51.100.0/24 and 203.0.113.0/24 for IPv4 (RFC 5737), and 2001:db8::/32 for IPv6 (RFC 3849). They are never routed on the internet, so an example can never point at a real server.",
+    },
+    {
+      q: "What are private IP addresses?",
+      a: "Ranges set aside for local networks, which are not routed on the internet: 10.0.0.0/8, 172.16.0.0/12 and 192.168.0.0/16 for IPv4 (RFC 1918), and fd00::/8 for IPv6 unique local addresses (RFC 4193).",
+    },
+    {
+      q: "Is anything sent to your server?",
+      a: "No. The addresses are generated in your browser with its built-in cryptographic random number generator, and nothing leaves your device.",
+    },
+  ],
 };
 
 export const TOOL_ABOUT: Record<string, string> = {
@@ -435,9 +511,9 @@ export const TOOL_ABOUT: Record<string, string> = {
   reputation:
     "An IP reputation check shows how the rest of the internet is likely to treat an address. We combine several signals: the official Tor Project exit list, the type of network that owns the address (home ISP, mobile carrier, hosting company or VPN provider), hints in the reverse DNS name, and five public spam and abuse blocklists. It helps you find out whether a VPN is detectable, why a website keeps showing you captchas, or why your mail is being rejected. Results are indicators, not proof.",
   lookup:
-    "An IP address lookup tells you where a server or connection appears to be on the internet and who runs the network behind it. Use it to check where a website is hosted, investigate suspicious traffic in your logs, confirm a VPN is working, or find out which provider owns an address. Results include city, region, country, timezone, ISP, organization and autonomous system number (ASN), plus the hostname when a reverse DNS record exists.",
+    "An IP address lookup tells you where a server or connection appears to be on the internet and who runs the network behind it. Use it to check where a website is hosted, investigate suspicious traffic in your logs, confirm a VPN is working, or find out which provider owns an address with an ISP lookup. Results include city, region, country, timezone, ISP, organization and autonomous system number (ASN), plus the hostname when a reverse DNS record exists.",
   dns:
-    "The Domain Name System turns names such as example.com into the IP addresses computers use. This tool queries live DNS over HTTPS using Cloudflare 1.1.1.1 or Google 8.8.8.8, so you see current answers instead of stale local cache. It is useful for checking email setup (MX, SPF and DKIM in TXT records), confirming a site move, debugging a CNAME, or verifying that a new record has been published.",
+    "The Domain Name System turns names such as example.com into the IP addresses computers use. This tool queries live DNS over HTTPS using Cloudflare 1.1.1.1 or Google 8.8.8.8, so you see current answers instead of stale local cache. It is useful for checking email setup (MX, SPF and DKIM in TXT records), confirming a site move, debugging a CNAME, or verifying that a new record has been published. It does the same job as running nslookup or dig, without a command line.",
   whois:
     "WHOIS data shows who registered a domain, which registrar manages it, when it was created and when it expires, plus its nameservers and status flags. For IP addresses it shows the network block, the owning organization and the regional registry. It is handy for checking whether a domain is available, researching a suspicious site, or finding the right abuse contact.",
   headers:
@@ -451,7 +527,7 @@ export const TOOL_ABOUT: Record<string, string> = {
   webrtc:
     "A WebRTC leak test checks whether your browser exposes an IP address that differs from the one websites normally see. It is most useful if you use a VPN or proxy, because a leak means your real IP address is visible despite the tunnel. The test asks a public STUN server for your IP the same way a video-call site would, and compares the answer with your connection.",
   subnet:
-    "A subnet calculator turns a CIDR block into the numbers you need to configure a network: the network and broadcast addresses, the first and last usable host, the subnet and wildcard masks, and how many hosts fit. It supports both IPv4 and IPv6, and runs entirely in your browser, so nothing you type leaves your device.",
+    "A subnet calculator, also called an IP calculator, turns a CIDR block into the numbers you need to configure a network: the network and broadcast addresses, the first and last usable host, the subnet and wildcard masks, and how many hosts fit. It supports both IPv4 and IPv6, and runs entirely in your browser, so nothing you type leaves your device.",
   mac:
     "A MAC address lookup finds the company behind a network device from the first part of its MAC address. Every Ethernet and Wi-Fi interface has a 48-bit hardware address, and IEEE assigns the leading 24, 28 or 36 bits to organizations in blocks called MA-L, MA-M and MA-S. Use this tool to identify an unknown device on your network, check the hardware in a router's client list, or read the vendor of an access point. It also decodes the address itself: unicast or multicast, universally or locally administered (the sign of a randomized private address), every common format, and the IPv6 link-local address derived from it.",
   dmarc:
@@ -472,6 +548,14 @@ export const TOOL_ABOUT: Record<string, string> = {
     "A redirect checker follows a URL the way a browser or search engine does, one hop at a time, and shows every step: the status code, where it points, how long it took and whether it set HSTS. Use it to confirm that HTTP goes to HTTPS in one hop, that an old page has a permanent 301 or 308 to its new address, that www and non-www settle on one version, and that a shortened or tracking link ends where you expect. It also catches loops, long chains and meta refresh redirects on the final page.",
   "email-headers":
     "An email header analyzer turns the raw headers of a message into something readable. It lists every Received line in the order the message travelled, with the time each server added and the delay between hops, finds the first public IP address so you can look up where the message came from, and reads the SPF, DKIM and DMARC verdicts that the receiving server recorded. It also flags common signs of phishing, such as a Reply-To that differs from the sender. Everything runs in your browser.",
+  ipv6:
+    "IPv6 is the newer version of the Internet Protocol, with 128-bit addresses that do not run out the way IPv4's 32-bit ones did. This test asks two servers for your address, one that answers only over IPv4 and one that answers only over IPv6, then checks which protocol your browser picked to reach ipcomet.com, which supports both. Use it after changing router settings, to see whether your provider has switched IPv6 on, or to confirm a VPN is not leaking IPv6 traffic.",
+  "website-ping":
+    "A website ping shows whether a site is up and how quickly it answers. This tool sends four HTTP requests one after another from Cloudflare's network and times each one until the response headers arrive. The classic ping command uses ICMP packets, which many servers ignore and browsers cannot send, so timing real web requests is a more dependable sign of how a site responds to visitors. Redirects are not followed, so you see the time for the exact address you enter.",
+  ssl:
+    "An SSL checker shows the certificate a website uses for HTTPS: who it was issued to, which certificate authority issued it, when it expires, which names it covers and how strong its key is. This tool connects to the site, reads the certificate chain from the TLS handshake, then makes a normal HTTPS request to confirm that a strict client accepts it. Use it to catch an expiring certificate, a name mismatch or a self-signed certificate before visitors see a browser warning. Mail ports work too: add the port after the name, as in mail.example.com:993.",
+  "random-ip":
+    "A random IP address generator creates valid IPv4 or IPv6 addresses for testing software, filling sample data or writing documentation. Choose public addresses, private ranges for local networks, or the documentation ranges reserved for examples, which never route on the internet. Everything runs in your browser.",
 };
 
 /**

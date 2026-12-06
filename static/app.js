@@ -1412,6 +1412,230 @@
     wireForm(run);
   }
 
+  /* ---------- IPv6 test ---------- */
+
+  function ipv6Test() {
+    const go = $("#go");
+    if (!go) return;
+    const kind = (ip) => {
+      const h = ip.toLowerCase();
+      if (h.startsWith("2002:")) return "6to4 tunnel";
+      if (/^2001:(0{1,4})?:/.test(h)) return "Teredo tunnel";
+      return "Native IPv6";
+    };
+    const run = async () => {
+      go.disabled = true;
+      loading("Testing your connection…");
+      const [ip4, ip6, me] = await Promise.all([
+        ipify("https://api4.ipify.org?format=json"),
+        ipify("https://api6.ipify.org?format=json"),
+        api("/api/me").catch(() => null),
+      ]);
+      // The address that reached our own server also proves a protocol works, for example when an ad blocker
+      // stops one of the test servers. Loopback, link-local and private addresses only appear in local testing.
+      const seen = (me && me.ip) || "";
+      const seen6 = seen.includes(":") && !/^(::1$|::ffff:|fe[89ab]|f[cd])/i.test(seen) ? seen : null;
+      const seen4 = /^\d{1,3}(\.\d{1,3}){3}$/.test(seen) && !/^(10\.|127\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(seen) ? seen : null;
+      const v4 = ip4 || seen4;
+      const v6 = ip6 || seen6;
+      const used = seen6 ? "IPv6" : seen4 ? "IPv4" : "";
+      let verdict;
+      if (v4 && v6) verdict = used === "IPv6"
+        ? note("Your connection supports IPv6, and your browser used it to reach this site.", "ok")
+        : note("Your connection supports IPv6. Your browser reached this site over IPv4, which is normal: it uses whichever protocol connects first.", "ok");
+      else if (v6) verdict = note("Your connection works over IPv6 only. No public IPv4 address answered, so IPv4-only sites reach you through your provider's translation service.", "ok");
+      else if (v4) verdict = note("No IPv6. Your connection reaches the internet over IPv4 only. Websites still work, but you are not using the newer protocol. The questions below explain how to switch it on.", "warn");
+      else verdict = note("The test servers could not be reached. An ad blocker, a firewall or a dropped connection may be blocking them. Try again in a moment.", "bad");
+      const stat = (label, value) => `<div class="stat"><span>${esc(tr(label))}</span><b>${esc(tr(value))}</b></div>`;
+      out.innerHTML = verdict +
+        `<div class="stats">${stat("IPv4", v4 ? "Yes" : "No")}${stat("IPv6", v6 ? "Yes" : "No")}${stat("Used for this site", used || "–")}</div>` +
+        kv([
+          ["IPv4 address", v4 || "None", { mono: true, copy: !!v4 }],
+          ["IPv6 address", v6 || "None", { mono: true, copy: !!v6 }],
+          ["IPv6 type", v6 ? kind(v6) : ""],
+          ["Address that reached this site", seen6 || seen4 || "", { mono: true }],
+        ]);
+      go.disabled = false;
+      go.textContent = tr("Run again");
+    };
+    go.addEventListener("click", run);
+    run();
+  }
+
+  /* ---------- Website ping ---------- */
+
+  function websitePing() {
+    const ms = (v) => (v === null || v === undefined ? "–" : `${v} ms`);
+    const statusTone = (s) => (s >= 200 && s < 300 ? "ok" : s >= 300 && s < 400 ? "warn" : "bad");
+    wireForm(async (q) => {
+      if (!q) return;
+      pushQuery(q);
+      loading("Sending four requests…");
+      try {
+        const d = await api("/api/webping?url=" + encodeURIComponent(q));
+        const total = d.attempts.length;
+        const okCount = total - d.lost;
+        const tone = !okCount ? "bad" : d.lost ? "warn" : d.avg < 400 ? "ok" : d.avg < 1500 ? "warn" : "bad";
+        const head = okCount
+          ? note(tr("{host} answered {ok} of {n} requests, in {avg} ms on average.", { host: d.host, ok: okCount, n: total, avg: d.avg }), tone)
+          : note(tr("{host} did not answer any of the {n} requests. It may be down, or it may block automated requests.", { host: d.host, n: total }), "bad");
+        const redirect = d.location ? note(tr("This address redirects to {url}. The times are for the redirect response; enter the final address to time the page itself.", { url: d.location }), "warn") : "";
+        const stat = (label, value) => `<div class="stat"><span>${esc(tr(label))}</span><b>${esc(value)}</b></div>`;
+        const rows = d.attempts.map((a, i) => `<tr><td>${i + 1}</td><td>${esc(ms(a.ms))}</td><td>${a.status ? badge(statusTone(a.status), String(a.status)) : badge("bad", a.error === "timeout" ? "Timed out" : "No answer")}</td></tr>`);
+        out.innerHTML = head + redirect +
+          `<div class="stats">${stat("Average", ms(d.avg))}${stat("Fastest", ms(d.min))}${stat("Slowest", ms(d.max))}${stat("Lost", `${d.lost} / ${total}`)}</div>` +
+          table(["#", "Time", "Status"], rows) +
+          kv([
+            ["Address", d.url, { mono: true }],
+            ["IP address", (d.ips || []).join("\n"), { mono: true }],
+            ["Tested from", d.colo ? tr("Cloudflare data center {colo}", { colo: d.colo }) : ""],
+          ]) +
+          note("Each time runs from sending the request until the first response headers arrive. The first request also includes the DNS lookup and connection setup, so it is usually the slowest.");
+      } catch (err) { out.innerHTML = note(err.message, "bad"); }
+    });
+  }
+
+  /* ---------- SSL checker ---------- */
+
+  function sslCheck() {
+    const who = (n) => (n ? [n.cn, n.o].filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).join(" · ") : "");
+    wireForm(async (q) => {
+      if (!q) return;
+      pushQuery(q);
+      loading("Reading the certificate…");
+      try {
+        const d = await api("/api/ssl?host=" + encodeURIComponent(q));
+        const c = d.cert;
+        const host = d.host;
+        const httpsNote = !d.https ? "" : d.https.ok
+          ? note("A strict HTTPS request to the site succeeded, so the certificate is accepted.", "ok")
+          : note(d.https.status ? "A strict HTTPS client rejected the certificate, so browsers will show a security warning." : "An HTTPS request to the site failed. Either the certificate was rejected or the site did not answer.", "bad");
+        const issues = [];
+        if (c) {
+          if (c.daysLeft !== null && c.daysLeft < 0) issues.push(["bad", tr("The certificate expired on {date}.", { date: fmtDate(c.notAfter) })]);
+          else if (c.notYetValid) issues.push(["bad", tr("The certificate is not valid until {date}.", { date: fmtDate(c.notBefore) })]);
+          else if (c.daysLeft !== null && c.daysLeft <= 14) issues.push(["warn", tr("The certificate expires in {n} days. Renew it soon.", { n: c.daysLeft })]);
+          if (!c.nameMatch) issues.push(["bad", tr("The certificate does not cover {host}, so browsers will show a name mismatch warning.", { host })]);
+          if (c.selfIssued) issues.push(["bad", "The certificate is self-signed, so browsers do not trust it."]);
+          const rsa = /^RSA (\d+)/.exec(c.key);
+          if (rsa && Number(rsa[1]) < 2048) issues.push(["bad", "The RSA key is shorter than 2048 bits, which is too weak."]);
+          if (/SHA-1/.test(c.sigAlg)) issues.push(["bad", "The certificate is signed with SHA-1, which browsers no longer accept."]);
+          if (!c.selfIssued && !d.chain.length) issues.push(["warn", "The server sent only the site certificate, without the intermediate certificates. Some browsers and apps cannot complete the chain without them."]);
+        }
+        if (d.tls && d.tls.version && d.tls.version !== "TLS 1.2") issues.push(["warn", tr("The server does not support TLS 1.2 and fell back to {v}, which browsers no longer allow.", { v: d.tls.version })]);
+        // The server answered the TLS handshake above, so a failed HTTPS request here points at the certificate.
+        if (d.https && !d.https.ok && c) issues.push(["bad", "A strict HTTPS client refused the certificate, so visitors will see a security warning."]);
+
+        let verdict = "";
+        let extra = "";
+        if (c) {
+          const bad = issues.some(([t]) => t === "bad");
+          if (bad) verdict = note(tr("Problems found with the certificate for {host}.", { host }), "bad");
+          else if (issues.length) verdict = note(tr("The certificate for {host} is valid, with a warning below.", { host }), "warn");
+          else verdict = note(tr(d.https && d.https.ok ? "The certificate for {host} is valid and trusted. It expires in {n} days, on {date}." : "The certificate for {host} is valid. It expires in {n} days, on {date}.", { host, n: c.daysLeft, date: fmtDate(c.notAfter) }), "ok");
+        } else if (d.blocked) {
+          verdict = note(tr("{host} is hosted on Cloudflare, which does not let this checker read the certificate details of sites it hosts.", { host }), "warn");
+          extra = httpsNote;
+        } else if (d.connectError) {
+          verdict = note(tr(d.connectError === "timeout" ? "No answer from {host} on port {port} within 5 seconds." : "{host} refused the connection on port {port}.", { host, port: d.port }), "bad");
+          extra = httpsNote;
+        } else if (d.tls && d.tls.alert !== null) {
+          verdict = note(tr("The server did not accept a TLS 1.2 connection (alert {code}). It may accept only TLS 1.3, which encrypts the certificate, so the details cannot be read here.", { code: d.tls.alert }), "warn");
+          extra = httpsNote;
+        } else {
+          verdict = note(tr("{host} did not send a certificate on port {port}. The port may not use TLS.", { host, port: d.port }), "bad");
+          extra = httpsNote;
+        }
+
+        let details = "";
+        if (c) {
+          const names = c.sans.length > 12 ? c.sans.slice(0, 12).join("\n") + "\n" + tr("and {n} more", { n: c.sans.length - 12 }) : c.sans.join("\n");
+          const until = c.notAfter ? `${fmtDate(c.notAfter)} (${tr(c.daysLeft >= 0 ? "{n} days left" : "expired {n} days ago", { n: Math.abs(c.daysLeft) })})` : "";
+          details = `<h2 class="lbl">${esc(tr("Certificate"))}</h2>` + kv([
+            ["Issued to", who(c.subject)],
+            ["Issued by", who(c.issuer)],
+            ["Valid from", fmtDate(c.notBefore)],
+            ["Valid until", until],
+            ["Names covered", names || "None", { mono: true }],
+            ["Key", c.key],
+            ["Signature", c.sigAlg],
+            ["Protocol", d.tls ? [d.tls.version, d.tls.cipher].filter(Boolean).join(" · ") : ""],
+            ["IP address", (d.ips || []).join("\n"), { mono: true }],
+            ["Serial number", c.serial, { mono: true }],
+            ["SHA-256 fingerprint", (c.sha256.match(/../g) || []).join(":"), { mono: true }],
+          ]);
+          const chain = [{ subject: c.subject, issuer: c.issuer, notAfter: c.notAfter }, ...d.chain];
+          details += `<h2 class="lbl">${esc(tr("Chain sent by the server"))}</h2>` +
+            table(["#", "Certificate", "Issued by", "Expires"], chain.map((x, i) => `<tr><td>${i + 1}</td><td>${esc(who(x.subject))}</td><td>${esc(who(x.issuer))}</td><td>${esc(fmtDate(x.notAfter) || "–")}</td></tr>`)) +
+            note("Read over TLS 1.2. The server may also support TLS 1.3, which this check does not use because it encrypts the certificate.");
+        }
+        out.innerHTML = verdict + issues.map(([t, x]) => note(x, t)).join("") + extra + details;
+      } catch (err) { out.innerHTML = note(err.message, "bad"); }
+    });
+  }
+
+  /* ---------- Random IP generator ---------- */
+
+  function randomIp() {
+    const form = $("#f");
+    if (!form) return;
+    const rand32 = () => crypto.getRandomValues(new Uint32Array(1))[0];
+    const rand16 = () => rand32() & 0xffff;
+    const block = (cidr) => {
+      const [ip, len] = cidr.split("/");
+      const bits = Number(len);
+      return { base: v4ToInt(ip), mask: bits ? (0xffffffff << (32 - bits)) >>> 0 : 0 };
+    };
+    // Special-purpose IPv4 blocks (IANA registry): never handed out as public addresses.
+    const RESERVED = ["0.0.0.0/8", "10.0.0.0/8", "100.64.0.0/10", "127.0.0.0/8", "169.254.0.0/16", "172.16.0.0/12", "192.0.0.0/24", "192.0.2.0/24", "192.88.99.0/24", "192.168.0.0/16", "198.18.0.0/15", "198.51.100.0/24", "203.0.113.0/24", "224.0.0.0/4", "240.0.0.0/4"].map(block);
+    const PRIVATE4 = ["10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16"].map(block);
+    const DOC4 = ["192.0.2.0/24", "198.51.100.0/24", "203.0.113.0/24"].map(block);
+    const inBlock = (n, b) => ((n & b.mask) >>> 0) === b.base;
+    const pick = (list) => list[rand32() % list.length];
+    const v6 = (first, fixed = []) => [first, ...fixed, ...Array.from({ length: 7 - fixed.length }, rand16)].map((g) => g.toString(16)).join(":");
+    const one = (ver, kind) => {
+      if (ver === "4") {
+        if (kind === "public") {
+          for (;;) {
+            const n = rand32();
+            if (!RESERVED.some((b) => inBlock(n, b)) && (n & 255) !== 0 && (n & 255) !== 255) return intToV4(n);
+          }
+        }
+        const b = pick(kind === "private" ? PRIVATE4 : DOC4);
+        const hostMask = ~b.mask >>> 0;
+        for (;;) {
+          const host = rand32() & hostMask;
+          if (host !== 0 && host !== hostMask) return intToV4((b.base | host) >>> 0);
+        }
+      }
+      if (kind === "doc") return v6(0x2001, [0x0db8]); // 2001:db8::/32 (RFC 3849)
+      if (kind === "private") return v6(0xfd00 | (rand16() & 0xff)); // fd00::/8 (RFC 4193)
+      for (;;) {
+        const first = 0x2000 | (rand16() & 0x1fff); // global unicast 2000::/3
+        const second = rand16();
+        if (first === 0x2002 || (first === 0x2001 && (second === 0x0db8 || second === 0))) continue; // 6to4, docs, Teredo
+        return v6(first, [second]);
+      }
+    };
+    const run = () => {
+      const count = Math.max(1, Math.min(100, Math.floor(Number($("#n").value)) || 10));
+      $("#n").value = count;
+      const ver = $("#ver").value;
+      const kind = $("#kind").value;
+      const set = new Set();
+      for (let guard = 0; set.size < count && guard < count * 50; guard++) set.add(one(ver, kind));
+      const list = [...set].join("\n");
+      const label = { public: "public", private: "private", doc: "documentation" }[kind];
+      out.innerHTML =
+        `<p class="eyebrow">${esc(tr(set.size === 1 ? "1 random {kind} IPv{v} address" : "{n} random {kind} IPv{v} addresses", { n: set.size, kind: tr(label), v: ver }))}</p>` +
+        `<textarea rows="${Math.min(12, Math.max(3, set.size))}" readonly aria-label="${esc(tr("Generated addresses"))}">${esc(list)}</textarea>` +
+        `<p><button class="btn sm" type="button" data-copy="${esc(list)}">${esc(tr("Copy all"))}</button></p>` +
+        (kind === "public" ? note("Public addresses may belong to real networks. Use them only as test data, never to scan or contact hosts. For examples, choose Documentation.", "warn") : "");
+    };
+    form.addEventListener("submit", (e) => { e.preventDefault(); run(); });
+    run();
+  }
+
   /* ---------- Email header analyzer ---------- */
 
   function parseHeaders(raw) {
@@ -1787,7 +2011,8 @@
 
   /* ---------- boot ---------- */
   const pages = { ip: home, lookup, dns, "reverse-dns": reverseDns, reputation, "proxy-checker": proxyChecker, ping, whois, browser: browserInfo, port, speed, webrtc, subnet, mac,
-    dmarc: () => mailCheck("dmarc"), spf: () => mailCheck("spf"), dkim: () => mailCheck("dkim"), mx: () => mailCheck("mx"), propagation, download, asn, redirects, "email-headers": emailHeaders };
+    dmarc: () => mailCheck("dmarc"), spf: () => mailCheck("spf"), dkim: () => mailCheck("dkim"), mx: () => mailCheck("mx"), propagation, download, asn, redirects, "email-headers": emailHeaders,
+    ipv6: ipv6Test, "website-ping": websitePing, ssl: sslCheck, "random-ip": randomIp };
   const start = () => { initConsent(); if (pages[page]) pages[page](); };
   if (LANG === "en") start();
   else {
