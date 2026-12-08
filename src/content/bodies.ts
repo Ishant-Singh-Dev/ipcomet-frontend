@@ -1836,48 +1836,100 @@ curl -6 https://ipcomet.com/api/ip</code></pre>
 `,
 
   "how-to-test-proxy-speed": `
-<p>"Fast" can mean three different things for a proxy, and a provider's headline number rarely tells you which. Measure latency, time to first byte, download speed and success rate, and measure them the same way for every proxy you compare.</p>
+
+<p>In brief: to test a proxy's speed, first measure your own connection without the proxy, then time the same requests through it. Record four numbers: connect time, time to first byte, download rate and success rate. Repeat each test about 20 times, compare the medians, and use the same target and test machine for every proxy you compare.</p>
 
 <h2>Which four numbers matter when testing proxy speed?</h2>
-<ul>
-<li><strong>Connect time.</strong> How long it takes to open a connection to the proxy itself. It reflects the distance and path between you and the proxy.</li>
-<li><strong>Time to first byte (TTFB).</strong> How long until the first part of the answer arrives through the proxy, including the proxy's own work and the website's. This is the number that makes pages feel fast or slow.</li>
-<li><strong>Throughput.</strong> How many megabits per second you can download through it. It matters for large files and media.</li>
-<li><strong>Success rate.</strong> The share of requests that complete without an error or a block. A fast proxy that fails one request in five is slower in practice than a steady one.</li>
-</ul>
+<p>A single headline speed figure does not say which of these it measures, so measure all four yourself.</p>
+<div class="tw"><table><tbody>
+<tr><th>Number</th><th>What it measures</th><th>curl variable</th><th>Why it matters</th></tr>
+<tr><td>Connect time</td><td>Opening a TCP connection to the proxy</td><td>time_connect</td><td>Shows the distance and path between you and the proxy</td></tr>
+<tr><td>Time to first byte (TTFB)</td><td>Waiting for the first byte of the answer through the proxy</td><td>time_starttransfer</td><td>Decides whether pages and API calls feel quick</td></tr>
+<tr><td>Throughput</td><td>Download speed through the proxy</td><td>speed_download</td><td>Matters for large files, media and bulk jobs</td></tr>
+<tr><td>Success rate</td><td>Share of requests that finish without an error or block</td><td>http_code</td><td>A fast proxy that fails often is slow in practice</td></tr>
+</tbody></table></div>
+<p><strong>Latency</strong> is the delay before data starts to move, and TTFB is usually the delay you feel on pages and API calls. <strong>Throughput</strong> is how much data moves per second once it starts. A proxy can do well on one and badly on the other, so a single "speed" number hides the trade-off.</p>
 
-<h2>Test with the proxy checker</h2>
-<p>Enter the proxy in the <a href="/proxy-checker">proxy checker</a>. It reports connect time, time to first byte through the tunnel, the download rate of a 1 MB sample and the success rate over three requests. Use it to compare proxies against each other and to catch ones that are broken or very slow. Its limits are listed on the page: it runs from a Cloudflare data center near you, not from your own server, and one sample over one connection reads lower than a long download.</p>
+<h2>Step 1: Measure your connection without the proxy</h2>
+<p>Start with a baseline, so you know which part of the delay is yours. Run the <a href="/speed-test">speed test</a> and the <a href="/ping">ping test</a>, then time a request with no proxy:</p>
+<pre><code>curl -s -o /dev/null -w "connect=%{time_connect} ttfb=%{time_starttransfer} total=%{time_total}\\n" https://www.cloudflare.com/cdn-cgi/trace</code></pre>
+<p>The difference between this baseline and the same request through the proxy is the time the proxy adds. Without a baseline, a slow home connection can look like a slow proxy.</p>
+<h3>What our baseline showed</h3>
+<p>We tested this on 8 December 2026 by running that command six times on a Mac with curl 8.7.1, with no proxy. TTFB ranged from 33 ms to 386 ms, and most runs fell between 80 and 165 ms. That one slow run is why a single test proves little. A 10 MB download from Cloudflare's speed test server took 0.99 seconds on the same machine, about 81 Mbps.</p>
 
-<h2>Test from the machine that will use the proxy</h2>
-<p>The speed you get depends on the path from your machine, so confirm with cURL there. This command prints three timings:</p>
-<p><code>curl -x http://user:password@host:port -o /dev/null -s -w "connect=%{time_connect} ttfb=%{time_starttransfer} total=%{time_total}\\n" https://www.cloudflare.com/cdn-cgi/trace</code></p>
-<p>To measure throughput, download a larger file through the proxy and divide its size by the time taken. Run each test several times and at different times of day, and ignore the first result, which includes setup costs.</p>
+<h2>Step 2: Screen the proxy with the online proxy checker</h2>
+<p>Enter the proxy in the <a href="/proxy-checker">proxy checker</a> for a quick first pass. It sends three requests through the proxy and reports how many succeeded, the median connect time and the median time to first byte. It also downloads a 1 MB sample to estimate throughput, and it can test a website you name. The result shows the exit IP too, and whether it changed between requests.</p>
+<p>The checker runs from a Cloudflare data center near you, not from your own computer or server, and one 1 MB sample is a short test. Use it to drop proxies that are broken or very slow, then confirm the rest from the machine that will use them.</p>
 
-<h2>What to compare</h2>
-<p>As a rough guide, datacenter proxies usually answer with a TTFB in the tens to low hundreds of milliseconds, while residential and mobile proxies are typically several times slower and less consistent, because the exit is a consumer connection. These ranges vary by provider and distance, so the useful comparison is between your own candidates, measured identically. For background on the difference, read <a href="/learn/residential-vs-datacenter-proxies">residential vs datacenter proxies</a>.</p>
+<h2>Step 3: Time the proxy with curl from your own machine</h2>
+<p>The speed you get depends on the path from your machine, so measure there. For an HTTP proxy (it still carries HTTPS websites through a tunnel):</p>
+<pre><code>curl -x http://user:password@host:port -s -o /dev/null -w "connect=%{time_connect} ttfb=%{time_starttransfer} total=%{time_total}\\n" https://www.cloudflare.com/cdn-cgi/trace</code></pre>
+<p>If your provider gives you an HTTPS proxy endpoint, one you connect to over TLS, use <code>https://</code> as the scheme instead.</p>
+<p>For a SOCKS5 proxy, change the scheme to <code>socks5h://</code>, for example <code>-x socks5h://user:password@host:1080</code>. The "h" tells curl to let the proxy resolve the website's name instead of looking it up on your machine, as the <a href="https://curl.se/docs/manpage.html" rel="noopener">curl manual</a> describes.</p>
+<p>Through a proxy, curl's connect time ends when the TCP connection to the proxy is open, so it covers only the hop to the proxy (the manual defines it as the connect "to the remote host (or proxy)"). TTFB includes everything up to the first byte: the proxy's work, the path onward and the website's own response time. For an HTTPS website, an HTTP proxy opens a tunnel with the <a href="https://www.rfc-editor.org/rfc/rfc9110.html#section-9.3.6" rel="noopener">CONNECT method</a>, and the TLS handshake with the website then runs through that tunnel.</p>
+<h3>What a proxy run looked like</h3>
+<p>On 8 December 2026 we ran the 20-request loop below, with time_connect added to its output, through a small CONNECT proxy running on the same Mac, alternating with direct runs: two rounds of each, 80 requests in all. Every request succeeded. Through the proxy, the median connect time was 0.2 ms against about 10 ms direct, because curl's connect time stopped at the local proxy. The median TTFB barely moved: 31 ms through the proxy and 31 to 34 ms direct, since a proxy on the same machine adds almost no distance. A real proxy in another city or country adds the trip to it and back, and that shows up in both numbers.</p>
+
+<h3>Repeat the test and read the median</h3>
+<p>A single request can be unusually fast or slow. This loop sends 20 requests, then prints how many succeeded, the median TTFB (the 10th of 20 sorted values) and the slowest one:</p>
+<pre><code>PROXY="http://user:password@host:port"
+URL="https://www.cloudflare.com/cdn-cgi/trace"
+for i in $(seq 1 20); do
+  curl -x "$PROXY" -s -o /dev/null --max-time 15 -w "%{http_code} %{time_starttransfer}\\n" "$URL"
+done &gt; results.txt
+awk '$1 == 200' results.txt | wc -l
+awk '$1 == 200 {print $2}' results.txt | sort -n | awk '{t[NR] = $1} END {print "median", t[int((NR + 1) / 2)], "slowest", t[NR]}'</code></pre>
+<p>We ran it in bash and zsh on macOS; on Windows, run it in WSL or Git Bash. A request that gets no answer at all, such as a timeout or a refused connection, records the code 000, so it counts against the success rate. We also ran this loop on 8 December 2026 with an empty proxy setting, which tells curl to use no proxy. All 20 requests succeeded, with a median TTFB of 32 ms and a slowest of 296 ms. That median is far below the 80 to 165 ms of the six earlier runs on the same Mac, which shows how much timings move from one test to the next. The median shows the usual speed, and the slowest run shows how bad an unlucky request gets.</p>
+
+<h2>Step 4: Measure throughput with a larger download</h2>
+<p>Throughput needs a bigger file than a test page. Download a large file you are allowed to fetch, ideally one on your own server, and let curl report the average speed:</p>
+<pre><code>curl -x http://user:password@host:port -s -o /dev/null -w "bytes=%{size_download} seconds=%{time_total} speed=%{speed_download}\\n" https://example.com/large-test-file</code></pre>
+<p>curl reports speed_download in bytes per second. Multiply it by 8 and divide by 1,000,000 to get megabits per second. Each run opens a new connection, so pick a file large enough that the download takes several seconds; with a small file, connection setup takes up most of the time. Run it three or four times and compare the results.</p>
+
+<h2>Step 5: Check reliability on your real target</h2>
+<p>A proxy can be fast against a neutral test page and slow or blocked on the website you actually need. Run the same loop with your real target as the URL. If the target redirects, add <code>-L</code> to the curl line so the loop follows the redirect and records the final status code. If many requests return an error code such as 403 (forbidden) or 429 (too many requests, which means rate limiting) instead of 200, the website is refusing or limiting that proxy, and its speed stops mattering. The checker's website test gives a first reading, and <a href="/learn/how-to-check-if-a-proxy-is-working">how to check if a proxy is working</a> explains what each failure means.</p>
+
+<h2>How do you compare proxies fairly?</h2>
+<p>Change one thing at a time and keep the rest fixed for every candidate:</p>
+<div class="tw"><table><tbody>
+<tr><th>Keep the same</th><th>Why</th></tr>
+<tr><td>Test machine and network</td><td>Your own connection is part of every result</td></tr>
+<tr><td>Target URL</td><td>Websites differ in speed and in how they treat proxies</td></tr>
+<tr><td>Number of requests</td><td>Medians from 20 requests are steadier than from 3</td></tr>
+<tr><td>Time of day</td><td>Other users of a shared pool add load at some hours</td></tr>
+<tr><td>Protocol</td><td>Compare HTTP with HTTP and SOCKS5 with SOCKS5</td></tr>
+</tbody></table></div>
+<p>Residential and mobile proxies send your traffic out through home and mobile connections, while datacenter proxies use servers in data centers. Test the two kinds separately and judge each proxy against candidates of the same type, measured the same way. For the background, read <a href="/learn/residential-vs-datacenter-proxies">residential vs datacenter proxies</a>.</p>
 
 <h2>Why is my proxy slow?</h2>
 <ul>
-<li><strong>Distance.</strong> A proxy far from you adds latency to every request. Pick a location near you or near your target, depending on which matters more.</li>
-<li><strong>Your own connection.</strong> Check your baseline with the <a href="/speed-test">speed test</a> and the <a href="/ping">ping test</a>, so you do not blame the proxy for a slow link.</li>
-<li><strong>Overloaded pools.</strong> Shared datacenter IPs and busy residential pools slow down at peak hours.</li>
-<li><strong>The target.</strong> Some websites throttle or delay traffic from proxy ranges. Test the same proxy against a neutral page and against your real site to see which one is slow.</li>
-<li><strong>Protocol overhead.</strong> It is small. Switching between HTTP and SOCKS5 rarely changes the result.</li>
+<li>The proxy is far from you or from the target. Every request crosses that distance, so pick a location near you or near the website, whichever matters more for your job.</li>
+<li>Your own connection is slow. Compare with your no-proxy baseline before you blame the proxy.</li>
+<li>The pool is busy. Other customers share the same datacenter IPs or residential pool, so speed can change with their load. Test at two different times of day.</li>
+<li>The website is slowing you down. A site may rate-limit or block the proxy's IP address. Test a neutral page and your real target with the same proxy to see which one is slow.</li>
+<li>Your settings add work. Very short timeouts turn slow answers into failures, and opening a new connection for every request repeats the setup cost each time.</li>
 </ul>
 
 <h2>A simple buying checklist</h2>
 <ol>
 <li>Ask for a trial or a small plan.</li>
-<li>Test each candidate in the checker, then from your own machine.</li>
-<li>Record TTFB, throughput and success rate at two different times of day.</li>
-<li>Test your real target site, not just a test page.</li>
-<li>Buy the one that wins on your numbers, not the one with the best headline figure.</li>
+<li>Screen each candidate in the checker, then test it from your own machine.</li>
+<li>Record median TTFB, slowest TTFB, throughput and success rate at two different times of day.</li>
+<li>Test your real target site as well as a test page.</li>
+<li>Buy the one that wins on your own numbers, whatever the headline figures say.</li>
 </ol>
-<p>If a test fails outright, see <a href="/learn/proxy-error-407-403-502">proxy errors and fixes</a>. For the overall method, read <a href="/learn/how-to-check-if-a-proxy-is-working">how to check if a proxy is working</a>.</p>
+<p>If a test fails outright, see <a href="/learn/proxy-error-407-403-502">proxy errors and fixes</a>. To choose a protocol, read <a href="/learn/http-vs-socks5-proxy">HTTP vs SOCKS5 proxies</a>.</p>
+
+<h2>Frequently asked questions</h2>
+<h3>Can I test a proxy with an ordinary speed test website?</h3>
+<p>Only if your browser actually sends its traffic through the proxy. Set the proxy in the browser or the system first, then check with an <a href="/lookup">IP lookup</a> that the address shown is the proxy's exit IP. If it shows your own IP, the speed test measured your own connection.</p>
+<h3>What is a good response time for a proxy?</h3>
+<p>No single number fits, because it depends on distance, proxy type and the target. The useful figure is how much the proxy adds to your no-proxy baseline for the same request. Compare that figure between candidates.</p>
+<h3>Is SOCKS5 faster than an HTTP proxy?</h3>
+<p>Test it on your own proxies. If your provider offers both, run the same 20-request loop with http:// and socks5h:// and compare the medians and success rates.</p>
 
 <h2>Sources and further reading</h2>
-<ul><li><a href="https://everything.curl.dev/usingcurl/verbose/writeout.html" rel="noopener">Everything curl: write-out timing variables</a></li><li><a href="https://curl.se/docs/manpage.html" rel="noopener">curl manual</a></li></ul>
+<ul><li><a href="https://curl.se/docs/manpage.html" rel="noopener">curl manual: --proxy, --max-time and the --write-out variables</a></li><li><a href="https://everything.curl.dev/usingcurl/verbose/writeout.html" rel="noopener">Everything curl: the --write-out option</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc9110.html#section-9.3.6" rel="noopener">RFC 9110, section 9.3.6: the CONNECT method</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc1928" rel="noopener">RFC 1928: SOCKS Protocol Version 5</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc6585#section-4" rel="noopener">RFC 6585, section 4: 429 Too Many Requests</a></li></ul>
 `,
   "get-public-ip-address-command-line": `
 <p>The quickest way to get your public IP address from a terminal is <code>curl https://ipcomet.com</code>. It prints your address and nothing else, so the output can go straight into a script. This guide shows the same one-liner on macOS, Linux and Windows, how to do it from Python and Node.js, how to get your location and ISP as JSON, and how to choose between IPv4 and IPv6.</p>

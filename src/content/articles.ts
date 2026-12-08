@@ -325,9 +325,10 @@ export const ARTICLES: ArticleMeta[] = [
   {
     slug: "how-to-test-proxy-speed",
     title: "How to Test Proxy Speed: Latency, Throughput, Success Rate",
-    description: "Measure a proxy's real speed with latency, time to first byte, download rate and success rate. Includes cURL commands and what to compare.",
+    description: "Test a proxy's speed by timing connect time, time to first byte, throughput and success rate. It gives curl commands we ran and a 20-request loop to copy.",
     published: "2026-10-10",
-    readMin: 6,
+    updated: "2026-12-08",
+    readMin: 8,
     tools: ["proxy-checker", "speed", "ping"],
     related: ["how-to-check-if-a-proxy-is-working", "what-is-ping", "how-to-lower-ping"],
   },
