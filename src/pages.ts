@@ -67,6 +67,25 @@ const HOME_GUIDES = [
   "public-vs-private-ip-address",
 ];
 
+/** English-only home section for "check my IP" and "IP checker" searches (queue 0w4, 12 Dec 2026). */
+const HOME_CHECK_SECTION = `<section class="sec"><div class="prose" style="max-width:760px">
+<h2>Check my IP: what this free IP checker shows</h2>
+<p>This page checks your IP as soon as it opens. It shows your public IP address, choosing IPv4 when you have one, then looks up your IPv4 and IPv6 addresses separately: a connection can have one of each, and a website sees whichever one your browser happened to use.</p>
+<div class="tw"><table><tbody>
+<tr><th>Field</th><th>What it tells you</th></tr>
+<tr><td>IP address</td><td>The public address websites see for your connection. With IPv4, every device on the same home or office network usually shares it.</td></tr>
+<tr><td>Location</td><td>City, region and country estimated from your IP address, not from GPS.</td></tr>
+<tr><td>ISP and ASN</td><td>The organization that holds the address, and the number of its autonomous system, a group of IP ranges run under one routing policy.</td></tr>
+<tr><td>Network type</td><td>Our reading of the network's name: a residential or mobile ISP, a hosting or data center network, or a known VPN or proxy network. Residential proxies and some VPNs cannot be spotted this way.</td></tr>
+<tr><td>Hostname</td><td>The reverse DNS (PTR) name set for the address, if its owner set one.</td></tr>
+<tr><td>Connection</td><td>The HTTP and TLS versions your browser used, the Cloudflare data center that answered, and the round-trip time to it when available.</td></tr>
+</tbody></table></div>
+<h3>When to check your IP again</h3>
+<p>Press the Check again button (the round arrow) to run the check again. Do it after you turn on a VPN: the address and ISP should switch to the VPN's, the IPv6 row should change too if you have one, and the <a href="/webrtc">WebRTC leak test</a> shows whether your browser still gives away the real one. Check again after restarting your router, too, because your provider may give you a new address when it reconnects (see <a href="/learn/why-does-my-ip-address-change">why your IP address changes</a>).</p>
+<h3>Check your IP from a terminal</h3>
+<p>Run <code>curl https://ipcomet.com</code> and the reply is your IP address as plain text. Add <code>-4</code> or <code>-6</code> to ask for the IPv4 or IPv6 address. The <a href="/developers">free IP API</a> page lists JSON output and other clients.</p>
+</div></section>`;
+
 export function homeBody(c: ClientInfo, loc: Locale = "en"): string {
   const lt = translator(loc);
   const lp = (path: string) => localizedPath(loc, path);
@@ -143,6 +162,7 @@ ${line ? `<p class="where">${esc(line)}</p>` : ""}
 ${loc === "en" ? `<p style="max-width:720px;margin:22px 0 0">Your IP address is the public number that identifies your internet connection to the websites you visit. This free IP checker shows what your IP is, where it appears to be located, which provider assigned it and what kind of network it belongs to. To search any other IP address or domain, use the <a href="/lookup">IP lookup</a>.</p>` : ""}
 <div class="cta"><h3>${esc(lt("Is your IP flagged?"))}</h3><p>${esc(lt("Check whether it looks like a VPN, proxy, Tor exit or data center, and whether it is on spam and abuse blocklists."))}</p><a class="btn pri" href="${lp("/reputation")}">${esc(lt("Run the reputation check"))}</a> <a class="btn" href="${lp("/webrtc")}">${esc(lt("Test for WebRTC leaks"))}</a></div>
 </section>
+${loc === "en" ? HOME_CHECK_SECTION : ""}
 <section class="sec"><h2>${esc(lt("Free network tools"))}</h2><p>${esc(lt("Everything you need to inspect, test and troubleshoot a connection, with no sign-up."))}</p>${toolCards(undefined, loc)}</section>
 ${faqSection(faq, undefined, loc)}
 <section class="sec"><h2>${esc(lt("Learn about IP addresses"))}</h2><p>${esc(lt("Short, plain-English guides on how the internet identifies you and what you can do about it."))}</p>${articleCards(loc === "en" ? HOME_GUIDES : ARTICLES.slice(0, 6).map((a) => a.slug), false, loc)}${loc === "en" ? `<p style="margin:22px 0 0">Working in a terminal or a script? The <a href="/developers">free IP API</a> returns your address as plain text or JSON, with no key: <code class="mono">curl https://ipcomet.com</code>.</p>` : ""}</section>`;
