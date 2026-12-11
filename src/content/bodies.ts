@@ -347,7 +347,7 @@ $ dig +short example.com AAAA
 <p>Only your internet provider knows which customer had a given address at a given time, and it releases that information to authorities with proper legal process, not to the public.</p>
 
 <h2>How do people get your IP address?</h2>
-<p>Any website, server or peer you connect to sees your address. Common ways it is collected include visiting a site, joining a game lobby or voice chat, using peer-to-peer file sharing, and clicking a link to a page controlled by someone else. Email normally does not expose your address to the recipient if you use a large webmail provider, but some mail systems include it in message headers.</p>
+<p>Any website, server or peer you connect to sees your address. Common ways it is collected include visiting a site, joining a game lobby or voice chat, using peer-to-peer file sharing, and clicking a link to a page controlled by someone else. Email normally does not expose your address to the recipient if you use a large webmail provider, but <a href="/learn/find-ip-address-from-email">some mail systems include it in message headers</a>.</p>
 
 <h2>What can someone do with your IP address?</h2>
 <ul>
@@ -1076,6 +1076,7 @@ curl -6 https://ipcomet.com/api/ip</code></pre>
 
 <h2>Find the IP address of a website</h2>
 <p>Type the domain into our <a href="/lookup">IP lookup</a> and it returns the address of the server behind the site, with its location and owner. For all of a domain's records, use the <a href="/dns">DNS lookup</a>.</p>
+<p>The address an email came from is in the message's header. <a href="/learn/find-ip-address-from-email">How to find an IP address from an email header</a> shows where to look in Gmail, Outlook and other mail apps.</p>
 
 <h2>Why you might see two addresses</h2>
 <p>Your public address may show as IPv4 (like <code>203.0.113.7</code>) or IPv6 (like <code>2001:db8::1</code>), or both. Our home page shows each on its own line. Read <a href="/learn/ipv4-vs-ipv6">IPv4 vs IPv6</a> to understand the difference, and <a href="/learn/public-vs-private-ip-address">public vs private IP addresses</a> for why your phone and your public address never match. If two checkers disagree, <a href="/learn/what-is-my-ip-address">what is my IP address</a> walks through the usual reasons.</p>
@@ -2108,7 +2109,7 @@ console.log(ip);</code></pre>
 <h2>What does a residential reverse record look like?</h2>
 <p>Something like this, varying by provider:</p>
 <p><code>broadband-203-0-113-45.example-isp.net</code></p>
-<p>Generic, auto-generated, with the address embedded in the name. Mail servers read that pattern as a consumer connection and weight it accordingly. A business connection or a hosted server usually gets either a blank record or one you can set yourself.</p>
+<p>Generic, auto-generated, with the address embedded in the name. Mail servers read that pattern as a consumer connection and weight it accordingly. You will meet names like this in the Received lines of an email header, which <a href="/learn/find-ip-address-from-email">finding the IP address in an email</a> walks through. A business connection or a hosted server usually gets either a blank record or one you can set yourself.</p>
 
 <h2>When is reverse DNS useful beyond mail?</h2>
 <ul>
@@ -3141,5 +3142,82 @@ console.log(ip);</code></pre>
 
 <h2>Sources and further reading</h2>
 <ul><li><a href="https://www.rfc-editor.org/rfc/rfc8805.html" rel="noopener">RFC 8805: A Format for Self-Published IP Geolocation Feeds (IETF)</a></li><li><a href="https://www.iana.org/time-zones" rel="noopener">IANA: Time Zone Database</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc1930.html" rel="noopener">RFC 1930: Guidelines for creation, selection, and registration of an Autonomous System (IETF)</a></li><li><a href="https://www.iana.org/numbers" rel="noopener">IANA: Number Resources</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc9113.html" rel="noopener">RFC 9113: HTTP/2 (IETF)</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc9114.html" rel="noopener">RFC 9114: HTTP/3 (IETF)</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc8446.html" rel="noopener">RFC 8446: The Transport Layer Security (TLS) Protocol Version 1.3 (IETF)</a></li><li><a href="https://developers.cloudflare.com/support/troubleshooting/general-troubleshooting/geographic-traffic-routing/" rel="noopener">Cloudflare: traffic not being sent to the geographically closest data center</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc5737.html" rel="noopener">RFC 5737: IPv4 Address Blocks Reserved for Documentation (IETF)</a></li></ul>
+`,
+  "find-ip-address-from-email": `
+<p>To find the IP address in an email, open the message's full header (in Gmail, click More and then Show original), find the lines that start with <code>Received:</code> and read them from the bottom up. The lowest public address in square brackets is usually where the message started, and the last line your own mail provider wrote shows, for certain, which server handed the message over. If the email came from Gmail, Outlook.com or another large webmail service, that address belongs to the provider's mail server. It tells you which service sent the message and very little about where the sender is.</p>
+
+<h2>How do you find the IP address in an email?</h2>
+<ol>
+<li>Open the full header of the message. The steps for each mail app are in the next section.</li>
+<li>Find the lines that start with <code>Received:</code>. Every mail server that handled the message added one at the top, so the oldest line is at the bottom.</li>
+<li>Start at the lowest Received line and work up until you reach a public IP address in square brackets. Skip private addresses such as 192.168.x.x and 10.x.x.x. They belong to a private network, the sender's or a mail provider's, and cannot be looked up. The address can also be IPv6, written like <code>[IPv6:2001:db8::25]</code> or <code>[2001:db8::25]</code>.</li>
+<li>Check whether your own mail provider wrote that line. Lines further down came from the sender's side and can be faked, so an address found there is a strong clue that you cannot fully confirm (see which lines you can trust, below).</li>
+<li>Paste the address into an <a href="/lookup">IP lookup</a> to see which network owns it and roughly where that network is.</li>
+</ol>
+<p>The mail standard fixes this order. RFC 5321 says every server that accepts a message must add its Received line at the beginning, and must not change or delete the lines already there.</p>
+
+<h2>How to see the full email header in Gmail, Outlook, Apple Mail and Yahoo</h2>
+<div class="tw"><table><tbody>
+<tr><th>Mail app</th><th>Steps</th></tr>
+<tr><td>Gmail in a browser</td><td>Open the email. Next to Reply, click More (the three dots), then Show original. Click Copy to clipboard to copy the header.</td></tr>
+<tr><td>New Outlook, Outlook on the web and Outlook.com</td><td>Open the email, select More actions at the top of the message, then View, then View message details.</td></tr>
+<tr><td>Classic Outlook for Windows</td><td>Double-click the email so it opens in its own window. Click File, then Properties. The header is in the Internet headers box.</td></tr>
+<tr><td>Apple Mail on a Mac</td><td>Open the email, then choose View, Message, All Headers.</td></tr>
+<tr><td>Yahoo Mail</td><td>Open the email, click More, then View Raw Message.</td></tr>
+</tbody></table></div>
+<p>Google's help page gives these steps for Gmail in a browser only, so use a computer for this. The header is plain text. Copy all of it, from the first line down to the blank line where the message body starts.</p>
+
+<h2>How to read the Received lines</h2>
+<p>Here is a shortened header from a message sent through a mail provider. The names and addresses are documentation examples that do not belong to anyone:</p>
+<pre><code>Received: from mail.example.net (mail.example.net [198.51.100.25])
+        by mx.example.org with ESMTPS id a1b2c3
+        for &lt;reader@example.org&gt;; Thu, 10 Dec 2026 09:14:07 +0000
+Received: from [192.168.1.20] (host-203-0-113-45.example.com [203.0.113.45])
+        by mail.example.net with ESMTPSA id d4e5f6
+        for &lt;reader@example.org&gt;; Thu, 10 Dec 2026 09:14:05 +0000</code></pre>
+<p>Read it from the bottom. The lower line was written by mail.example.net, the sender's mail server, when the sender's computer handed it the message. Two seconds later, mx.example.org, the reader's mail server, wrote the upper line when mail.example.net passed the message on.</p>
+<p>Each line can hold two addresses, and they mean different things. The part right after <code>from</code> is what the connecting computer said about itself, and it can say anything. Here it gave <code>[192.168.1.20]</code>, a private address inside the sender's home or office network. The part in parentheses is what the receiving server saw on the connection, here <code>[203.0.113.45]</code>. RFC 5321 says this part should hold the client's IP address as the server read it from the TCP connection. So mail.example.net recorded the sender's public address as 203.0.113.45. Your own provider did not write that line, so treat the address as a strong clue that you cannot fully confirm.</p>
+
+<h3>Which Received lines can you trust?</h3>
+<p>Trust the lines your own mail provider added, which sit at the top. Everything below them came in as part of the message, and a sender with their own mail server can write fake Received lines into it. The last line your provider wrote, where its server records the address that connected to it, is the lowest one you can be sure of. Lines below it are useful clues, but they are the sender's account of events.</p>
+
+<h2>Why you usually find a mail provider's address</h2>
+<p>A message sent from Gmail, Outlook.com or another large service leaves through that service's servers, so the address your provider records belongs to the service. We checked what such an address reveals on 11 December 2026. Google's published SPF record, the list of servers allowed to send mail for gmail.com, includes the range 209.85.128.0/17. We took one address from that range, 209.85.220.41, and looked it up:</p>
+<div class="tw"><table><tbody>
+<tr><th>Check</th><th>What we ran</th><th>Result</th></tr>
+<tr><td>Reverse DNS</td><td><code>dig +short -x 209.85.220.41</code></td><td>mail-sor-f41.google.com</td></tr>
+<tr><td>Registry record</td><td><code>whois -h whois.arin.net 209.85.220.41</code></td><td>Google LLC, range 209.85.128.0/17</td></tr>
+<tr><td>Network and location</td><td>Our <a href="/lookup">IP lookup</a></td><td>AS15169, Google LLC, Utica, New York, United States</td></tr>
+<tr><td>Reputation</td><td>Our <a href="/reputation">IP reputation check</a></td><td>Hosting or data center network, clean on the five blocklists it checks</td></tr>
+</tbody></table></div>
+<p>Every answer describes a Google mail server. Utica is where the location database places that server's network. It says nothing about where the person who wrote the email lives. Expect the same from any large webmail service. Google's and Microsoft's help pages on message headers do not say whether their mail adds the sender's own IP address anywhere in the header, so do not count on finding it.</p>
+
+<h2>When does the IP address point to the sender?</h2>
+<p>You see the sender's own network when the message did not go through a big webmail service: mail from a small company's own server, a web hosting account, a contact form or script on a website, or a device that sends mail directly. Then the lowest trusted Received line shows an address on an office, hosting or home connection. Even then, what you learn is which network the address belongs to:</p>
+<ul>
+<li>A lookup shows the network owner, such as an internet provider, a hosting company or a business, and an approximate location. ARIN, the address registry for North America, says it keeps no geolocation data and cannot promise that a network is where its registration says.</li>
+<li>Registry WHOIS records name the organization that holds an address range. ARIN says some residential customers are not in its public WHOIS at all, and that the upstream internet provider may hold those details.</li>
+<li>A VPN, a proxy or a mobile network replaces the sender's own address with a shared one.</li>
+</ul>
+<p>For more on what an address can and cannot reveal, read <a href="/learn/can-someone-track-you-by-ip-address">can someone track you by your IP address?</a> and <a href="/learn/why-is-my-ip-location-wrong">why an IP location is often wrong</a>.</p>
+
+<h2>What to check once you have the address</h2>
+<ul>
+<li>Run the <a href="/reputation">IP reputation check</a> to see whether the address is on spam blocklists or belongs to a hosting network.</li>
+<li>Try the <a href="/reverse-dns">reverse DNS lookup</a>. Mail servers usually have a name like mail.example.com, while a generic name with the address inside it often means a home connection or a cloud server. <a href="/learn/what-is-reverse-dns">What is reverse DNS?</a> explains these names.</li>
+<li>Read the <code>Authentication-Results</code> line near the top of the header. Your provider's server records its SPF, DKIM and DMARC verdicts there (RFC 8601). SPF checks whether the connecting server's address was allowed to send mail for the envelope sender's domain (RFC 7208), which can differ from the From address you see. DMARC ties these checks to the visible From domain (RFC 7489), so dmarc=fail on a message that claims to come from your bank is a good reason to distrust it.</li>
+</ul>
+<p>To see the whole route at once, paste the header into the <a href="/email-header-analyzer">email header analyzer</a>. It lists every hop in order with the delay between them, plus the SPF, DKIM and DMARC results, and it runs in your browser, so the header stays on your device. When the lowest hop holds both a private and a public address, as in the example above, read that line yourself and take the address in parentheses.</p>
+
+<h2>Frequently asked questions</h2>
+<h3>Can I find someone's location from their email?</h3>
+<p>Usually not. Mail sent from Gmail, Outlook.com and other webmail shows the provider's server, and even a sender's own IP address gives only a rough area and the name of their internet provider.</p>
+<h3>Can I find an IP address from just an email address?</h3>
+<p>No. The IP address is in the header of a message the person sent you. An email address on its own carries no IP address.</p>
+<h3>What is X-Originating-IP?</h3>
+<p>Some mail systems add an X-Originating-IP line with the address of the computer that submitted the message. It is not one of the trace fields defined in RFC 5321 or RFC 5322, so whether it appears is up to the provider. When it is there, check it the same way as a Received address.</p>
+
+<h2>Sources and further reading</h2>
+<ul><li><a href="https://www.rfc-editor.org/rfc/rfc5321.html#section-4.4" rel="noopener">RFC 5321, section 4.4: trace information and the Received line (IETF)</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc5322.html#section-3.6.7" rel="noopener">RFC 5322, section 3.6.7: trace fields (IETF)</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc8601.html" rel="noopener">RFC 8601: the Authentication-Results header (IETF)</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc7208.html" rel="noopener">RFC 7208: Sender Policy Framework (IETF)</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc7489.html" rel="noopener">RFC 7489: DMARC (IETF)</a></li><li><a href="https://support.google.com/mail/answer/29436" rel="noopener">Gmail Help: trace an email with its full header</a></li><li><a href="https://support.microsoft.com/en-us/office/view-internet-message-headers-in-outlook-cd039382-dc6e-4264-ac74-c048563d212c" rel="noopener">Microsoft Support: view internet message headers in Outlook</a></li><li><a href="https://help.yahoo.com/kb/SLN28478.html" rel="noopener">Yahoo Help: view the raw message</a></li><li><a href="https://www.arin.net/about/relations/law_enforcement/faq/" rel="noopener">ARIN: law enforcement FAQ (geolocation and WHOIS records)</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc5737.html" rel="noopener">RFC 5737: IPv4 addresses reserved for documentation</a></li></ul>
 `,
 };

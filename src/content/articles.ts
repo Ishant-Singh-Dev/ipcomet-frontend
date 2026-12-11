@@ -505,6 +505,15 @@ export const ARTICLES: ArticleMeta[] = [
     tools: ["ip", "lookup", "asn"],
     related: ["what-is-my-ip-address", "why-is-my-ip-location-wrong", "what-is-my-isp", "what-is-reverse-dns"],
   },
+  {
+    slug: "find-ip-address-from-email",
+    title: "How to Find an IP Address From an Email Header",
+    description: "To find the IP in an email, open the full header and read the Received lines from the bottom up. Here is how in Gmail, Outlook, Apple Mail and Yahoo.",
+    published: "2026-12-11",
+    readMin: 7,
+    tools: ["email-headers", "lookup", "reputation"],
+    related: ["can-someone-track-you-by-ip-address", "what-is-reverse-dns", "why-is-my-ip-location-wrong", "is-my-ip-address-blacklisted"],
+  },
 ];
 
 export const articleBySlug = (slug: string) => ARTICLES.find((a) => a.slug === slug);

@@ -81,7 +81,7 @@ const TOPICS: Array<{ title: string; blurb: string; slugs: string[] }> = [
   {
     title: "Find and change your IP address",
     blurb: "Step-by-step guides for every device, plus your router and printer.",
-    slugs: ["how-to-find-your-ip-address", "get-public-ip-address-command-line", "find-router-ip-address", "find-printer-ip-address", "what-is-my-default-gateway", "how-to-change-your-ip-address", "change-ip-address-windows-11"],
+    slugs: ["how-to-find-your-ip-address", "get-public-ip-address-command-line", "find-router-ip-address", "find-printer-ip-address", "find-ip-address-from-email", "what-is-my-default-gateway", "how-to-change-your-ip-address", "change-ip-address-windows-11"],
   },
   {
     title: "Privacy, VPNs and tracking",
