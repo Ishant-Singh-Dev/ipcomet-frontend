@@ -100,7 +100,7 @@ $ dig +short example.com AAAA
 <p>A public IP address usually reveals your internet provider, your country and often your city or region. It does not reveal your name, your street address or what you do online. Linking an address to a person needs your provider's subscriber records, which websites do not have. Our <a href="/lookup">IP lookup</a> shows exactly what anyone can see for an address, and <a href="/learn/can-someone-track-you-by-ip-address">can someone track you by your IP address?</a> goes further.</p>
 
 <h2>How to find your IP address</h2>
-<p>Your public address is at the top of our <a href="/">home page</a>, with your IPv6 address underneath if you have one. Our guide to <a href="/learn/my-ip">what each line of your IP result means</a> explains the location, ISP and network details shown with it. To find the private address of a device:</p>
+<p>Your public address is at the top of our <a href="/">home page</a>, with your IPv6 address underneath if you have one. Our guide to <a href="/learn/what-is-my-ip-address">what each line of your IP result means</a> explains the location, ISP and network details shown with it. To find the private address of a device:</p>
 <ul>
 <li>Windows: open Command Prompt and run <code>ipconfig</code>. <a href="https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/ipconfig" rel="noopener">Microsoft's reference</a> says that without options it shows the IPv4 and IPv6 addresses, subnet mask and default gateway of every adapter.</li>
 <li>Mac: run <code>ipconfig getifaddr en0</code> in Terminal. en0 is often Wi-Fi; on the wired Mac above the right name was en6, which <code>ifconfig</code> lists.</li>
@@ -308,7 +308,7 @@ $ dig +short example.com AAAA
 
 <h2>Check that it worked</h2>
 <ol>
-<li>Note your address on the <a href="/">IP checker</a> before you start. If you are unsure which address to note, <a href="/learn/what-is-my-ip-address">what is my IP address</a> explains which one websites see, and <a href="/learn/my-ip">what is my IP</a> goes through each line the checker shows.</li>
+<li>Note your address on the <a href="/">IP checker</a> before you start. If you are unsure which address to note, <a href="/learn/what-is-my-ip-address">what is my IP address</a> explains which one websites see and what each line of the checker means.</li>
 <li>Make the change and reload the page. Look at both the IPv4 and IPv6 lines: a VPN that only covers IPv4 can leave your IPv6 address visible.</li>
 <li>Run the <a href="/reputation">IP reputation check</a> on the new address to make sure it is not on a blocklist.</li>
 </ol>
@@ -336,7 +336,7 @@ $ dig +short example.com AAAA
 <li><strong>Your approximate location</strong>, usually the country, and often the city or region. Accuracy varies, and it frequently points to your provider's regional hub instead of your house. See <a href="/learn/why-is-my-ip-location-wrong">why an IP address shows the wrong location</a> for the causes.</li>
 <li><strong>Your connection type</strong>, such as residential, mobile or a data center.</li>
 </ul>
-<p>You can see exactly what others see by using our <a href="/lookup">IP lookup</a> on your own address. Our guide to <a href="/learn/my-ip">what a "my IP" result shows</a> explains each field, from location and ISP to ASN, and how far to trust it.</p>
+<p>You can see exactly what others see by using our <a href="/lookup">IP lookup</a> on your own address. Our guide to <a href="/learn/what-is-my-ip-address">what a "my IP" result shows</a> explains each field, from location and ISP to ASN, and how far to trust it.</p>
 
 <h2>What does your IP address not reveal?</h2>
 <ul>
@@ -1143,7 +1143,7 @@ curl -6 https://ipcomet.com/api/ip</code></pre>
 `,
 
   "what-is-my-isp": `
-<p>Your ISP, or internet service provider, is the company that connects you to the internet. Most of the time you already know who it is, because they send the bill. But sometimes you need to confirm it: after moving, when a VPN is on, or when a support agent asks. Here is how to find it in seconds. Your ISP is also one line of every <a href="/learn/my-ip">my IP result</a>, next to your ASN.</p>
+<p>Your ISP, or internet service provider, is the company that connects you to the internet. Most of the time you already know who it is, because they send the bill. But sometimes you need to confirm it: after moving, when a VPN is on, or when a support agent asks. Here is how to find it in seconds. Your ISP is also one line of every <a href="/learn/what-is-my-ip-address">my IP result</a>, next to your ASN.</p>
 
 <h2>The fastest way</h2>
 <p>Open our <a href="/">IP checker</a>. The <strong>ISP</strong> line in the Network box shows who owns the network your connection comes from, and the <strong>ASN</strong> beside it is that network's identification number. For a lookup of any other address, use the <a href="/lookup">IP lookup</a>.</p>
@@ -1937,7 +1937,7 @@ awk '$1 == 200 {print $2}' results.txt | sort -n | awk '{t[NR] = $1} END {print 
 
 <h2>The one-line answer</h2>
 <pre><code>curl https://ipcomet.com</code></pre>
-<p>The output is a single line such as <code>203.0.113.7</code>. The home page recognises command-line clients (curl, wget, PowerShell and similar) by their User-Agent and returns just the address instead of the web page. In scripts, use the explicit endpoint <code>https://ipcomet.com/api/ip</code>, which always returns plain text. For what the rest of a full IP result means (location, ISP and ASN), see <a href="/learn/my-ip">what your IP result shows</a>.</p>
+<p>The output is a single line such as <code>203.0.113.7</code>. The home page recognises command-line clients (curl, wget, PowerShell and similar) by their User-Agent and returns just the address instead of the web page. In scripts, use the explicit endpoint <code>https://ipcomet.com/api/ip</code>, which always returns plain text. For what the rest of a full IP result means (location, ISP and ASN), see <a href="/learn/what-is-my-ip-address">what your IP result shows</a>.</p>
 
 <h2>macOS and Linux</h2>
 <pre><code>curl https://ipcomet.com/api/ip
@@ -2182,7 +2182,7 @@ console.log(ip);</code></pre>
 </ul>
 
 <h2>What do the results mean?</h2>
-<p>Our guide to <a href="/learn/my-ip">my IP results</a> goes through every field on the ipcomet result in more depth. In short:</p>
+<p>Our guide to <a href="/learn/what-is-my-ip-address">my IP results</a> goes through every field on the ipcomet result in more depth. In short:</p>
 <ul>
 <li><strong>IP version.</strong> IPv4 looks like <code>203.0.113.7</code> and IPv6 like <code>2001:db8::1</code>. Many connections have both.</li>
 <li><strong>Location.</strong> Country, region and city. It is an estimate made from network records, not GPS, so it can be wrong. See <a href="/learn/why-is-my-ip-location-wrong">why an IP address can show the wrong location</a>.</li>
@@ -3036,6 +3036,21 @@ console.log(ip);</code></pre>
 </ul>
 <p>Phones show it under the details of the Wi-Fi network you are connected to. Our guide on <a href="/learn/how-to-find-your-ip-address">how to find your IP address</a> has the steps for every device, and <a href="/learn/find-router-ip-address">finding your router's IP address</a> covers the gateway address.</p>
 
+<h2>What else does an IP check show?</h2>
+<p>An IP checker shows more than the number. The <a href="/">ipcomet home page</a> also lists the area the address appears to come from, the network that owns it and a reverse DNS name. Every value is worked out for the request your browser just made, and nothing is stored. Here is how far to trust each one:</p>
+<div class="tw"><table><tbody>
+<tr><th>Field</th><th>What it tells you</th><th>How reliable</th></tr>
+<tr><td>City, country, postal code and coordinates</td><td>Where a geolocation database places your address block</td><td>The country is usually right; the city is often your provider's nearest hub</td></tr>
+<tr><td>Timezone</td><td>A zone name such as Europe/Berlin from the <a href="https://www.iana.org/time-zones" rel="noopener">IANA Time Zone Database</a></td><td>Right whenever the country and region are</td></tr>
+<tr><td>ISP</td><td>The organisation that holds the address block</td><td>Reliable</td></tr>
+<tr><td>ASN</td><td>The number of the network that routes the address</td><td>Reliable</td></tr>
+<tr><td>Network type</td><td>Our guess at a residential or mobile provider, a hosting company or data center, or a VPN</td><td>A strong clue, not proof</td></tr>
+<tr><td>Hostname</td><td>The reverse DNS name your provider set for the address</td><td>Exact, and empty on many home connections</td></tr>
+</tbody></table></div>
+<p>The location comes from databases that map blocks of addresses to places, not from GPS or your device. Address blocks are registered to organisations in a specific country, so the country is usually right. The city is often where your provider routes traffic, and on mobile data it can be hundreds of kilometres away. The postal code and coordinates mark a point for the whole area, not your house. Networks can publish where their addresses are used in a geofeed, a format defined in <a href="https://www.rfc-editor.org/rfc/rfc8805.html" rel="noopener">RFC 8805</a>, and database providers can use it to correct their data.</p>
+<p>The ISP line names whoever holds the address block. At home that is your internet provider, but on a VPN, a company network or a cloud server it is the operator of that network, which is why VPN users often see a hosting company here. The ASN is that network's autonomous system number: <a href="https://www.rfc-editor.org/rfc/rfc1930.html" rel="noopener">RFC 1930</a> defines an autonomous system as a connected group of IP prefixes run by one or more network operators under a single routing policy. One ASN can cover millions of customers, so it identifies your provider, not you. The <a href="/asn-lookup">ASN lookup</a> shows who holds any AS number, and <a href="/learn/what-is-my-isp">what is my ISP</a> covers the provider side.</p>
+<p>Network type is based on who owns the address block and on hints in its hostname. Some sites score visitors by it, which is one reason a VPN can trigger extra checks, and the <a href="/reputation">IP reputation check</a> adds a test against public blocklists. The hostname is the reverse DNS (PTR) record of your address. Many home connections have none, which is normal. Our guide to <a href="/learn/what-is-reverse-dns">reverse DNS</a> explains why mail servers check it.</p>
+
 <h2>Why do different sites show a different IP address?</h2>
 <p>Two IP checkers can both be right and still disagree. The usual reasons, in the order we would check them:</p>
 <div class="tw"><table><tbody>
@@ -3069,79 +3084,11 @@ console.log(ip);</code></pre>
 <p>Open the <a href="/">ipcomet home page</a> in your phone's browser. On Wi-Fi you will see your router's public address, and on mobile data you will see your carrier's.</p>
 <h3>Does my IP address change?</h3>
 <p>Most home and mobile connections get dynamic addresses that can change after a router restart, a reconnect or a set lease time. IPv6 temporary addresses also rotate on their own. A fixed address is usually a paid option from your provider.</p>
-
-<h2>Sources and further reading</h2>
-<ul><li><a href="https://www.rfc-editor.org/rfc/rfc791.html" rel="noopener">RFC 791: Internet Protocol (IETF, 1981)</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc8200.html" rel="noopener">RFC 8200: Internet Protocol, Version 6 (IPv6) Specification (IETF)</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc1918.html" rel="noopener">RFC 1918: Address Allocation for Private Internets (IETF)</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc6598.html" rel="noopener">RFC 6598: IANA-Reserved IPv4 Prefix for Shared Address Space (IETF)</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc8981.html" rel="noopener">RFC 8981: Temporary Address Extensions for Stateless Address Autoconfiguration in IPv6 (IETF)</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc8305.html" rel="noopener">RFC 8305: Happy Eyeballs Version 2 (IETF)</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc5737.html" rel="noopener">RFC 5737: IPv4 Address Blocks Reserved for Documentation (IETF)</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc3849.html" rel="noopener">RFC 3849: IPv6 Address Prefix Reserved for Documentation (IETF)</a></li></ul>
-`,
-  "my-ip": `
-<p><strong>What is my IP?</strong> Your IP is the public address your internet connection shows every website you visit. A "my IP" result adds the area it appears to come from, the provider and network that own it, and how your browser connected. Open the <a href="/">ipcomet IP checker</a> and you get all of it on one page. This guide goes through each line of that result, what it means, where it comes from and how far you can trust it.</p>
-<p>If you only want to know which of your addresses is "the" IP address, start with <a href="/learn/what-is-my-ip-address">what is my IP address</a>. This page is about everything that comes with it.</p>
-
-<h2>What does a "my IP" result show?</h2>
-<p>The ipcomet home page groups your result into four parts. Every value is worked out from the request your browser just made, and nothing is stored.</p>
-<div class="tw"><table><tbody>
-<tr><th>Group</th><th>Fields</th><th>How reliable</th></tr>
-<tr><td>Address</td><td>IPv4, IPv6, IP version</td><td>Exact: this is the address our server saw</td></tr>
-<tr><td>Location</td><td>City, country, postal code, timezone, coordinates</td><td>Approximate: country is usually right, city often is not</td></tr>
-<tr><td>Network</td><td>ISP, ASN, network type, hostname</td><td>ISP and ASN are reliable; network type is a best guess</td></tr>
-<tr><td>Connection</td><td>Protocol, encryption, edge location, latency to edge</td><td>Exact for this one request</td></tr>
-</tbody></table></div>
-
-<h2>My IP address: the IPv4 and IPv6 lines</h2>
-<p>The big number at the top is your public IPv4 address, such as <code>203.0.113.42</code>, and the line below it shows your IPv6 address if your connection has one. "IP version" says which of the two your browser used to reach us. Both are exact: they are the addresses the request arrived from, not a lookup.</p>
-<p>If you see an address you do not recognise, the usual reasons are a VPN or proxy, mobile data instead of Wi-Fi, or a provider that shares one address between customers. <a href="/learn/what-is-my-ip-address">What is my IP address</a> explains each case.</p>
-
-<h2>My IP location: city, postal code and coordinates</h2>
-<p>The location is an estimate. It does not come from GPS or your device. It comes from geolocation databases that map blocks of IP addresses to places, and ipcomet reads it from Cloudflare's own geolocation data for the address you connected from. That is why the result page says the location "often points to your ISP's nearest hub instead of your home".</p>
-<ul>
-<li><strong>Country</strong> is usually right, because address blocks are registered to organisations in a specific country.</li>
-<li><strong>City and region</strong> are often the city where your provider routes traffic, which can be a neighbouring town or, on mobile data, a city hundreds of kilometres away.</li>
-<li><strong>Postal code and coordinates</strong> describe a point for the whole area. They are not your house, and two neighbours on the same provider can see the same coordinates.</li>
-</ul>
-<p>Networks can publish where their addresses are used in a "geofeed", a format defined in <a href="https://www.rfc-editor.org/rfc/rfc8805.html" rel="noopener">RFC 8805</a>, and database providers can use it to correct their data. If your location is wrong, our guide to <a href="/learn/why-is-my-ip-location-wrong">why your IP location is wrong</a> explains how to report it. To check any other address, use the <a href="/lookup">IP lookup</a>.</p>
-
-<h2>Timezone</h2>
-<p>The timezone is shown as a name from the <a href="https://www.iana.org/time-zones" rel="noopener">IANA Time Zone Database</a>, such as <code>Asia/Kolkata</code> or <code>Europe/Berlin</code>. That database records the history of local time, including offsets and daylight saving rules, for representative locations worldwide. Websites use it to show times in your local zone. It is derived from the estimated location, so it is right whenever the country and region are.</p>
-
-<h2>My ISP and ASN</h2>
-<p>The ISP line names the organisation that holds the block your address belongs to. For a home connection that is your internet provider. For a VPN, a company network or a cloud server it is the operator of that network, which is why a VPN user often sees a hosting company here.</p>
-<p>The ASN is that network's autonomous system number. <a href="https://www.rfc-editor.org/rfc/rfc1930.html" rel="noopener">RFC 1930</a> defines an autonomous system as a connected group of IP prefixes run by one or more network operators under a single routing policy. <a href="https://www.iana.org/numbers" rel="noopener">IANA</a> hands out pools of addresses and AS numbers to the five regional internet registries (AFRINIC, APNIC, ARIN, LACNIC and RIPE NCC), which assign them to networks in their regions. One ASN can cover millions of customers, so it identifies your provider, not you. The <a href="/asn-lookup">ASN lookup</a> shows who holds any AS number and which prefixes it announces, and <a href="/learn/what-is-my-isp">what is my ISP</a> covers the provider side in more detail.</p>
-
-<h2>Network type</h2>
-<p>Network type is ipcomet's best guess at what kind of network owns the address: a residential or mobile provider, a hosting company or data center, or a VPN service. It is based on who owns the address block and on hints in its hostname, so treat it as a strong clue rather than proof.</p>
-<p>Some sites score visitors by the kind of network their address comes from, so this line can explain why a VPN triggers extra checks. The <a href="/reputation">IP reputation check</a> goes further and tests whether your address is a known Tor exit or appears on public blocklists, and <a href="/learn/is-my-vpn-working">is my VPN working</a> shows how to use these signals to test a VPN.</p>
-
-<h2>Hostname</h2>
-<p>The hostname is the reverse DNS name of your address, also called a PTR record. Your provider sets it, and it often contains clues such as a city code, the word "dynamic" or part of your address. Many home connections have none, so an empty hostname is normal. Our guide to <a href="/learn/what-is-reverse-dns">reverse DNS</a> explains why mail servers check it, and the <a href="/reverse-dns">reverse DNS tool</a> looks up the hostname for any address.</p>
-
-<h2>Connection: protocol, encryption, edge location and latency</h2>
-<p>These four lines describe how your browser reached ipcomet, not your IP address itself.</p>
-<ul>
-<li><strong>Protocol</strong> is the HTTP version your browser used, usually HTTP/2 (<a href="https://www.rfc-editor.org/rfc/rfc9113.html" rel="noopener">RFC 9113</a>) or HTTP/3 (<a href="https://www.rfc-editor.org/rfc/rfc9114.html" rel="noopener">RFC 9114</a>). HTTP/3 runs over QUIC, which recovers lost data per stream, so one lost packet does not hold up every other request the way it can with HTTP/2 over TCP.</li>
-<li><strong>Encryption</strong> shows the TLS version and cipher, such as TLS 1.3, the current version defined in <a href="https://www.rfc-editor.org/rfc/rfc8446.html" rel="noopener">RFC 8446</a>.</li>
-<li><strong>Edge location</strong> is the Cloudflare data center that answered. Cloudflare <a href="https://developers.cloudflare.com/support/troubleshooting/general-troubleshooting/geographic-traffic-routing/" rel="noopener">names data centers</a> after the IATA code of a nearby major airport, so <code>FRA</code> is Frankfurt and <code>MRS</code> is Marseille.</li>
-<li><strong>Latency to edge</strong> is the round-trip time between you and that data center, in milliseconds.</li>
-</ul>
-<p>The edge is not always the nearest one. Cloudflare announces the same addresses from many data centers, and your provider's routing and peering decide which one receives your request. In a test from India on 30 October 2026 our request was answered by MRS, Marseille, at 131 to 174 milliseconds, a data center in France. If your latency looks high, the <a href="/ping">ping test</a> measures it properly over many samples, and <a href="/learn/what-is-ping">what is ping</a> explains what counts as good.</p>
-
-<h2>What my IP does not reveal</h2>
-<p>Your IP result does not show your name, your street address, your email or what you browse. A website sees the same public address for everyone behind your router. Only your provider can link an address to a customer account, and it normally does so only when the law requires it.</p>
-<p>What websites can add on top of your IP is everything your browser sends with each request. <a href="/learn/what-your-browser-reveals">What your browser reveals</a> covers that side, and <a href="/learn/can-someone-track-you-by-ip-address">can someone track you by your IP address</a> covers the realistic risks.</p>
-
-<h2>Frequently asked questions</h2>
-<h3>Why does my IP show a different city?</h3>
-<p>The city comes from a database of address blocks, and it often names the city where your provider connects you to the internet. On mobile data that can be far away. The address itself is still correct.</p>
 <h3>Is my IP location my real location?</h3>
-<p>No. It is an estimate for the area your address belongs to. The postal code and coordinates are a point for that area, not your home.</p>
-<h3>What does the AS number on my IP mean?</h3>
-<p>It identifies the network that owns your address, usually your internet provider. Millions of customers can share one AS number.</p>
-<h3>Why is my hostname empty?</h3>
-<p>Your provider has not set a reverse DNS name for your address. That is common on home connections and does not affect browsing.</p>
-<h3>Does ipcomet keep a record of my IP?</h3>
-<p>No. The result is worked out for your request and shown back to you, and ipcomet's own code does not store or log the addresses it sees. The <a href="/privacy">privacy policy</a> and the <a href="/about">About page</a> list where each piece of data comes from.</p>
+<p>No. It is an estimate for the area your address block belongs to, often the city where your provider connects you. The postal code and coordinates are a point for that area, not your home.</p>
 
 <h2>Sources and further reading</h2>
-<ul><li><a href="https://www.rfc-editor.org/rfc/rfc8805.html" rel="noopener">RFC 8805: A Format for Self-Published IP Geolocation Feeds (IETF)</a></li><li><a href="https://www.iana.org/time-zones" rel="noopener">IANA: Time Zone Database</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc1930.html" rel="noopener">RFC 1930: Guidelines for creation, selection, and registration of an Autonomous System (IETF)</a></li><li><a href="https://www.iana.org/numbers" rel="noopener">IANA: Number Resources</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc9113.html" rel="noopener">RFC 9113: HTTP/2 (IETF)</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc9114.html" rel="noopener">RFC 9114: HTTP/3 (IETF)</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc8446.html" rel="noopener">RFC 8446: The Transport Layer Security (TLS) Protocol Version 1.3 (IETF)</a></li><li><a href="https://developers.cloudflare.com/support/troubleshooting/general-troubleshooting/geographic-traffic-routing/" rel="noopener">Cloudflare: traffic not being sent to the geographically closest data center</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc5737.html" rel="noopener">RFC 5737: IPv4 Address Blocks Reserved for Documentation (IETF)</a></li></ul>
+<ul><li><a href="https://www.rfc-editor.org/rfc/rfc791.html" rel="noopener">RFC 791: Internet Protocol (IETF, 1981)</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc8200.html" rel="noopener">RFC 8200: Internet Protocol, Version 6 (IPv6) Specification (IETF)</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc1918.html" rel="noopener">RFC 1918: Address Allocation for Private Internets (IETF)</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc6598.html" rel="noopener">RFC 6598: IANA-Reserved IPv4 Prefix for Shared Address Space (IETF)</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc8981.html" rel="noopener">RFC 8981: Temporary Address Extensions for Stateless Address Autoconfiguration in IPv6 (IETF)</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc8305.html" rel="noopener">RFC 8305: Happy Eyeballs Version 2 (IETF)</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc5737.html" rel="noopener">RFC 5737: IPv4 Address Blocks Reserved for Documentation (IETF)</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc3849.html" rel="noopener">RFC 3849: IPv6 Address Prefix Reserved for Documentation (IETF)</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc8805.html" rel="noopener">RFC 8805: A Format for Self-Published IP Geolocation Feeds (IETF)</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc1930.html" rel="noopener">RFC 1930: Guidelines for creation, selection, and registration of an Autonomous System (IETF)</a></li><li><a href="https://www.iana.org/time-zones" rel="noopener">IANA: Time Zone Database</a></li></ul>
 `,
   "find-ip-address-from-email": `
 <p>To find the IP address in an email, open the message's full header (in Gmail, click More and then Show original), find the lines that start with <code>Received:</code> and read them from the bottom up. The lowest public address in square brackets is usually where the message started, and the last line your own mail provider wrote shows, for certain, which server handed the message over. If the email came from Gmail, Outlook.com or another large webmail service, that address belongs to the provider's mail server. It tells you which service sent the message and very little about where the sender is.</p>

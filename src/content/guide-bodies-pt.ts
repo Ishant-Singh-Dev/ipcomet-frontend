@@ -35,6 +35,7 @@ export const GUIDE_BODIES_PT: Record<string, string> = {
 
 <h2>Descubra o endereço IP de um site</h2>
 <p>Digite o domínio na nossa <a href="/lookup">Consulta de IP</a> e ela mostra o endereço do servidor por trás do site, com a localização e o dono. Para ver todos os registros de um domínio, use a <a href="/dns">Consulta DNS</a>.</p>
+<p>O endereço de onde um e-mail veio está no cabeçalho da mensagem. <a href="/learn/find-ip-address-from-email">Como encontrar um endereço IP no cabeçalho de um e-mail</a> mostra onde procurar no Gmail, no Outlook e em outros apps de e-mail.</p>
 
 <h2>Por que você pode ver dois endereços</h2>
 <p>Seu endereço público pode aparecer como IPv4 (como <code>203.0.113.7</code>) ou IPv6 (como <code>2001:db8::1</code>), ou os dois. Nossa página inicial mostra cada um em uma linha. Leia <a href="/learn/ipv4-vs-ipv6">IPv4 vs IPv6</a> para entender a diferença, e <a href="/learn/public-vs-private-ip-address">IP público e privado</a> para saber por que o endereço do seu celular nunca bate com o seu endereço público. Se dois verificadores de IP discordarem, <a href="/learn/what-is-my-ip-address">qual é o meu endereço IP</a> explica os motivos mais comuns.</p>
@@ -146,7 +147,7 @@ $ dig +short example.com AAAA
 <p>Um endereço IP público geralmente revela seu provedor de internet, seu país e, muitas vezes, sua cidade ou região. Ele não revela seu nome, seu endereço residencial nem o que você faz online. Ligar um endereço a uma pessoa exige os registros de assinantes do seu provedor, que os sites não têm. Nossa <a href="/lookup">Consulta de IP</a> mostra exatamente o que qualquer pessoa pode ver sobre um endereço, e <a href="/learn/can-someone-track-you-by-ip-address">alguém pode rastrear você pelo endereço IP?</a> vai mais a fundo.</p>
 
 <h2>Como descobrir seu endereço IP</h2>
-<p>Seu endereço público aparece no topo da nossa <a href="/">página inicial</a>, com seu endereço IPv6 logo abaixo, se você tiver um. Nosso guia sobre <a href="/learn/my-ip">o que significa cada linha do resultado do seu IP</a> explica os dados de localização, ISP e rede que aparecem junto. Para descobrir o endereço privado de um dispositivo:</p>
+<p>Seu endereço público aparece no topo da nossa <a href="/">página inicial</a>, com seu endereço IPv6 logo abaixo, se você tiver um. Nosso guia sobre <a href="/learn/what-is-my-ip-address">o que significa cada linha do resultado do seu IP</a> explica os dados de localização, ISP e rede que aparecem junto. Para descobrir o endereço privado de um dispositivo:</p>
 <ul>
 <li>Windows: abra o Prompt de Comando e rode <code>ipconfig</code>. A <a href="https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/ipconfig" rel="noopener">referência da Microsoft</a> diz que, sem opções, ele mostra os endereços IPv4 e IPv6, a máscara de sub-rede e o gateway padrão de todos os adaptadores.</li>
 <li>Mac: rode <code>ipconfig getifaddr en0</code> no Terminal. en0 costuma ser o Wi-Fi; no Mac cabeado do exemplo acima, o nome certo era en6, que o <code>ifconfig</code> lista.</li>
@@ -317,6 +318,21 @@ $ dig +short example.com AAAA
 </ul>
 <p>Nos celulares, ele aparece nos detalhes da rede Wi-Fi à qual você está conectado. Nosso guia sobre <a href="/learn/how-to-find-your-ip-address">como descobrir seu endereço IP</a> tem os passos para cada dispositivo, e <a href="/learn/find-router-ip-address">como descobrir o endereço IP do seu roteador</a> trata do endereço do gateway.</p>
 
+<h2>O que mais uma verificação de IP mostra?</h2>
+<p>Um verificador de IP mostra mais do que o número. A <a href="/">página inicial do ipcomet</a> também informa a região de onde o endereço parece vir, a rede dona dele e um nome de DNS reverso. Cada dado é calculado para a requisição que o seu navegador acabou de fazer, e nada é guardado. Veja o quanto dá para confiar em cada um:</p>
+<div class="tw"><table><tbody>
+<tr><th>Campo</th><th>O que informa</th><th>Confiabilidade</th></tr>
+<tr><td>Cidade, país, código postal e coordenadas</td><td>Onde um banco de dados de geolocalização situa o seu bloco de endereços</td><td>O país costuma estar certo; a cidade costuma ser o ponto de conexão mais próximo do seu provedor</td></tr>
+<tr><td>Fuso horário</td><td>Um nome de fuso como America/Sao_Paulo, do <a href="https://www.iana.org/time-zones" rel="noopener">banco de dados de fusos horários da IANA</a></td><td>Correto sempre que o país e a região estiverem</td></tr>
+<tr><td>ISP</td><td>A organização que detém o bloco de endereços</td><td>Confiável</td></tr>
+<tr><td>ASN</td><td>O número da rede que roteia o endereço</td><td>Confiável</td></tr>
+<tr><td>Tipo de rede</td><td>Nossa estimativa: provedor residencial ou móvel, empresa de hospedagem ou data center, ou VPN</td><td>Uma pista forte, não uma prova</td></tr>
+<tr><td>Nome de host</td><td>O nome de DNS reverso que o seu provedor definiu para o endereço</td><td>Exato, e vazio em muitas conexões residenciais</td></tr>
+</tbody></table></div>
+<p>A localização vem de bancos de dados que associam blocos de endereços a lugares, não do GPS nem do seu dispositivo. Os blocos de endereços são registrados em nome de organizações de um país específico, então o país costuma estar certo. A cidade muitas vezes é aquela por onde o seu provedor encaminha o tráfego e, nos dados móveis, pode ficar a centenas de quilômetros. O código postal e as coordenadas marcam um ponto para a região inteira, não a sua casa. As redes podem publicar onde os seus endereços são usados em um geofeed, um formato definido no <a href="https://www.rfc-editor.org/rfc/rfc8805.html" rel="noopener">RFC 8805</a>, e os fornecedores de bancos de dados podem usá-lo para corrigir os seus dados.</p>
+<p>A linha do ISP mostra quem detém o bloco de endereços. Em casa é o seu provedor de internet, mas numa VPN, numa rede corporativa ou num servidor na nuvem é o operador dessa rede, e por isso quem usa VPN costuma ver aqui uma empresa de hospedagem. O ASN é o número de sistema autônomo dessa rede: o <a href="https://www.rfc-editor.org/rfc/rfc1930.html" rel="noopener">RFC 1930</a> define um sistema autônomo como um grupo conectado de prefixos IP operado por um ou mais operadores de rede sob uma única política de roteamento. Um ASN pode cobrir milhões de clientes, então identifica o seu provedor, não você. A <a href="/asn-lookup">consulta de ASN</a> mostra quem detém qualquer número de AS, e <a href="/learn/what-is-my-isp">qual é o meu provedor</a> trata do lado do provedor.</p>
+<p>O tipo de rede se baseia em quem é dono do bloco de endereços e em pistas do nome de host. Alguns sites pontuam os visitantes por esse dado, e esse é um dos motivos pelos quais uma VPN pode gerar verificações extras, e a <a href="/reputation">verificação de reputação de IP</a> também testa listas de bloqueio públicas. O nome de host é o registro de DNS reverso (PTR) do seu endereço. Muitas conexões residenciais não têm nenhum, o que é normal. Nosso guia sobre <a href="/learn/what-is-reverse-dns">DNS reverso</a> explica por que os servidores de e-mail o verificam.</p>
+
 <h2>Por que sites diferentes mostram um endereço IP diferente?</h2>
 <p>Dois verificadores de IP podem estar certos e mesmo assim discordar. Os motivos mais comuns, na ordem em que nós os verificaríamos:</p>
 <div class="tw"><table><tbody>
@@ -350,9 +366,11 @@ $ dig +short example.com AAAA
 <p>Abra a <a href="/">página inicial do ipcomet</a> no navegador do celular. No Wi-Fi, você vai ver o endereço público do seu roteador e, nos dados móveis, o da sua operadora.</p>
 <h3>Meu endereço IP muda?</h3>
 <p>A maioria das conexões residenciais e móveis recebe endereços dinâmicos, que podem mudar depois que o roteador é reiniciado, depois de uma reconexão ou ao fim de um tempo de concessão definido. Os endereços IPv6 temporários também mudam sozinhos. Um endereço fixo geralmente é uma opção paga do seu provedor.</p>
+<h3>A localização do meu IP é a minha localização real?</h3>
+<p>Não. É uma estimativa da região à qual o seu bloco de endereços pertence, muitas vezes a cidade onde o seu provedor conecta você. O código postal e as coordenadas são um ponto dessa região, não a sua casa.</p>
 
 <h2>Fontes e leituras adicionais</h2>
-<ul><li><a href="https://www.rfc-editor.org/rfc/rfc791.html" rel="noopener">RFC 791: Internet Protocol (IETF, 1981)</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc8200.html" rel="noopener">RFC 8200: Internet Protocol, Version 6 (IPv6) Specification (IETF)</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc1918.html" rel="noopener">RFC 1918: Address Allocation for Private Internets (IETF)</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc6598.html" rel="noopener">RFC 6598: IANA-Reserved IPv4 Prefix for Shared Address Space (IETF)</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc8981.html" rel="noopener">RFC 8981: Temporary Address Extensions for Stateless Address Autoconfiguration in IPv6 (IETF)</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc8305.html" rel="noopener">RFC 8305: Happy Eyeballs Version 2 (IETF)</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc5737.html" rel="noopener">RFC 5737: IPv4 Address Blocks Reserved for Documentation (IETF)</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc3849.html" rel="noopener">RFC 3849: IPv6 Address Prefix Reserved for Documentation (IETF)</a></li></ul>
+<ul><li><a href="https://www.rfc-editor.org/rfc/rfc791.html" rel="noopener">RFC 791: Internet Protocol (IETF, 1981)</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc8200.html" rel="noopener">RFC 8200: Internet Protocol, Version 6 (IPv6) Specification (IETF)</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc1918.html" rel="noopener">RFC 1918: Address Allocation for Private Internets (IETF)</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc6598.html" rel="noopener">RFC 6598: IANA-Reserved IPv4 Prefix for Shared Address Space (IETF)</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc8981.html" rel="noopener">RFC 8981: Temporary Address Extensions for Stateless Address Autoconfiguration in IPv6 (IETF)</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc8305.html" rel="noopener">RFC 8305: Happy Eyeballs Version 2 (IETF)</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc5737.html" rel="noopener">RFC 5737: IPv4 Address Blocks Reserved for Documentation (IETF)</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc3849.html" rel="noopener">RFC 3849: IPv6 Address Prefix Reserved for Documentation (IETF)</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc8805.html" rel="noopener">RFC 8805: A Format for Self-Published IP Geolocation Feeds (IETF)</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc1930.html" rel="noopener">RFC 1930: Guidelines for creation, selection, and registration of an Autonomous System (IETF)</a></li><li><a href="https://www.iana.org/time-zones" rel="noopener">IANA: Time Zone Database</a></li></ul>
 `,
 
   "can-someone-track-you-by-ip-address": `
@@ -364,7 +382,7 @@ $ dig +short example.com AAAA
 <li><strong>Sua localização aproximada</strong>, geralmente o país e, muitas vezes, a cidade ou a região. A precisão varia, e com frequência ela aponta para o centro regional do seu provedor em vez da sua casa. Veja <a href="/learn/why-is-my-ip-location-wrong">por que um endereço IP mostra a localização errada</a> para entender as causas.</li>
 <li><strong>Seu tipo de conexão</strong>, como residencial, móvel ou data center.</li>
 </ul>
-<p>Você pode ver exatamente o que os outros veem usando a nossa <a href="/lookup">Consulta de IP</a> no seu próprio endereço. Nosso guia sobre <a href="/learn/my-ip">o que um resultado de "meu IP" mostra</a> explica cada campo, da localização e do provedor até o ASN, e o quanto dá para confiar no resultado.</p>
+<p>Você pode ver exatamente o que os outros veem usando a nossa <a href="/lookup">Consulta de IP</a> no seu próprio endereço. Nosso guia sobre <a href="/learn/what-is-my-ip-address">o que um resultado de "meu IP" mostra</a> explica cada campo, da localização e do provedor até o ASN, e o quanto dá para confiar no resultado.</p>
 
 <h2>O que o seu endereço IP não revela?</h2>
 <ul>
@@ -375,7 +393,7 @@ $ dig +short example.com AAAA
 <p>Só o seu provedor de internet sabe qual cliente usava um determinado endereço em um determinado momento, e ele entrega essa informação às autoridades mediante o devido processo legal, não ao público.</p>
 
 <h2>Como as pessoas conseguem o seu endereço IP?</h2>
-<p>Qualquer site, servidor ou par (peer) com que você se conecta vê o seu endereço. As formas mais comuns de coletá-lo incluem visitar um site, entrar em um lobby de jogo ou em um chat de voz, usar compartilhamento de arquivos P2P e clicar em um link para uma página controlada por outra pessoa. Normalmente, o e-mail não expõe o seu endereço ao destinatário se você usa um grande provedor de webmail, mas alguns sistemas de e-mail o incluem nos cabeçalhos da mensagem.</p>
+<p>Qualquer site, servidor ou par (peer) com que você se conecta vê o seu endereço. As formas mais comuns de coletá-lo incluem visitar um site, entrar em um lobby de jogo ou em um chat de voz, usar compartilhamento de arquivos P2P e clicar em um link para uma página controlada por outra pessoa. Normalmente, o e-mail não expõe o seu endereço ao destinatário se você usa um grande provedor de webmail, mas <a href="/learn/find-ip-address-from-email">alguns sistemas de e-mail o incluem nos cabeçalhos da mensagem</a>.</p>
 
 <h2>O que alguém pode fazer com o seu endereço IP?</h2>
 <ul>
@@ -602,7 +620,7 @@ curl -6 https://ipcomet.com/api/ip</code></pre>
 
 <h2>Confira se funcionou</h2>
 <ol>
-<li>Anote o seu endereço na ferramenta <a href="/">Meu IP</a> antes de começar. Se não tiver certeza de qual endereço anotar, <a href="/learn/what-is-my-ip-address">qual é o meu endereço IP</a> explica qual deles os sites veem, e <a href="/learn/my-ip">qual é o meu IP</a> passa por cada linha que a ferramenta mostra.</li>
+<li>Anote o seu endereço na ferramenta <a href="/">Meu IP</a> antes de começar. Se não tiver certeza de qual endereço anotar, <a href="/learn/what-is-my-ip-address">qual é o meu endereço IP</a> explica qual deles os sites veem e o que significa cada linha da ferramenta.</li>
 <li>Faça a mudança e recarregue a página. Olhe as duas linhas, a do IPv4 e a do IPv6: uma VPN que só cobre IPv4 pode deixar o seu endereço IPv6 visível.</li>
 <li>Verifique o novo endereço na nossa ferramenta <a href="/reputation">Reputação de IP</a> para ter certeza de que ele não está em uma lista de bloqueio.</li>
 </ol>

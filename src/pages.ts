@@ -58,7 +58,6 @@ function rows(items: Array<[string, string | undefined, string?]>): string {
 /** The guides linked from the English home page: the ones that answer the questions people arrive with. */
 const HOME_GUIDES = [
   "what-is-my-ip-address",
-  "my-ip",
   "how-to-find-your-ip-address",
   "what-is-an-ip-address",
   "what-is-an-ip-checker",
@@ -105,21 +104,21 @@ export function homeBody(c: ClientInfo, loc: Locale = "en"): string {
     c.latitude !== undefined && c.longitude !== undefined ? `${c.latitude.toFixed(3)}, ${c.longitude.toFixed(3)}` : undefined;
   const map =
     coords && c.latitude !== undefined && c.longitude !== undefined
-      ? `<div><dt>${esc(lt("Coordinates"))}</dt><dd><a href="https://www.openstreetmap.org/?mlat=${c.latitude}&mlon=${c.longitude}#map=9/${c.latitude}/${c.longitude}" target="_blank" rel="noopener noreferrer">${esc(coords)}</a></dd></div>`
+      ? `<div><dt>${esc(lt("Coordinates"))}</dt><dd id="h-coords"><a href="https://www.openstreetmap.org/?mlat=${c.latitude}&mlon=${c.longitude}#map=9/${c.latitude}/${c.longitude}" target="_blank" rel="noopener noreferrer">${esc(coords)}</a></dd></div>`
       : "";
 
   const location = rows([
-    [lt("City"), place || undefined],
-    [lt("Country"), country ? `${country}${c.countryCode ? ` (${c.countryCode})` : ""}` : undefined],
-    [lt("Postal code"), c.postal],
-    [lt("Timezone"), c.timezone],
+    [lt("City"), place || undefined, "h-city"],
+    [lt("Country"), country ? `${country}${c.countryCode ? ` (${c.countryCode})` : ""}` : undefined, "h-country"],
+    [lt("Postal code"), c.postal, "h-postal"],
+    [lt("Timezone"), c.timezone, "h-tz"],
   ]).replace("</dl>", `${map}</dl>`);
 
   const network = rows([
-    [lt("ISP"), c.org],
-    [lt("ASN"), c.asn ? `AS${c.asn}` : undefined],
-    [lt("IP version"), c.version ? `IPv${c.version}` : undefined],
-    [lt("Network type"), c.org ? lt(classifyNetwork(c.org).label) : undefined],
+    [lt("ISP"), c.org, "h-isp"],
+    [lt("ASN"), c.asn ? `AS${c.asn}` : undefined, "h-asn"],
+    [lt("IP version"), c.version ? `IPv${c.version}` : undefined, "h-ver"],
+    [lt("Network type"), c.org ? lt(classifyNetwork(c.org).label) : undefined, "h-net"],
     [lt("Hostname"), "…", "rdns"],
   ]);
 
@@ -144,7 +143,7 @@ export function homeBody(c: ClientInfo, loc: Locale = "en"): string {
 <button class="refresh" type="button" id="refresh" aria-label="${esc(lt("Check again"))}" title="${esc(lt("Check again"))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button>
 <h1 class="pill">${esc(lt("What is my IP address?"))}</h1>
 <p class="ip" id="ip">${esc(c.ip)}</p>
-${line ? `<p class="where">${esc(line)}</p>` : ""}
+${line ? `<p class="where" id="where">${esc(line)}</p>` : ""}
 <div class="actions">
 <button class="btn pri" type="button" data-copy="${esc(c.ip)}">${esc(lt("Copy IP"))}</button>
 <button class="btn" type="button" id="hide" aria-pressed="false">${esc(lt("Hide"))}</button>

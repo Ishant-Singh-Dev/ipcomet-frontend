@@ -76,7 +76,7 @@ const TOPICS: Array<{ title: string; blurb: string; slugs: string[] }> = [
   {
     title: "IP address basics",
     blurb: "What IP addresses are, how the kinds differ and why yours changes.",
-    slugs: ["what-is-my-ip-address", "my-ip", "what-is-an-ip-address", "what-is-an-ip-checker", "how-to-choose-an-ip-checker", "why-is-my-ip-location-wrong", "ipv4-vs-ipv6", "what-is-ipv6", "public-vs-private-ip-address", "static-vs-dynamic-ip-address", "why-does-my-ip-address-change", "what-is-a-169-254-ip-address", "what-is-my-isp", "what-is-a-mac-address"],
+    slugs: ["what-is-my-ip-address", "what-is-an-ip-address", "what-is-an-ip-checker", "how-to-choose-an-ip-checker", "why-is-my-ip-location-wrong", "ipv4-vs-ipv6", "what-is-ipv6", "public-vs-private-ip-address", "static-vs-dynamic-ip-address", "why-does-my-ip-address-change", "what-is-a-169-254-ip-address", "what-is-my-isp", "what-is-a-mac-address"],
   },
   {
     title: "Find and change your IP address",

@@ -291,8 +291,36 @@
     ipify("https://api6.ipify.org?format=json").then((ip) => show("#v6", ip));
 
     v4.then((ip) => api("/api/lookup?q=" + encodeURIComponent(ip)))
-      .then((d) => { $("#rdns").textContent = d.hostname || tr("None"); })
+      .then((d) => {
+        $("#rdns").textContent = d.hostname || tr("None");
+        // The server filled the rows for the address the browser connected from. When the page leads with the IPv4
+        // address instead, describe that one, so the location and network rows match the address shown above them.
+        if (d.ip && d.ip !== own) describeRows(d);
+      })
       .catch(() => { $("#rdns").textContent = tr("None"); });
+  }
+
+  function describeRows(d) {
+    const set = (id, v) => { const el = $("#" + id); if (el) el.textContent = v || "–"; };
+    const place = [...new Set([d.city, d.region].filter(Boolean))].join(", ");
+    const country = d.country || d.countryCode ? countryName(d.country, d.countryCode) : "";
+    const isp = d.isp || d.org;
+    set("h-city", place);
+    set("h-country", country ? `${country}${d.countryCode ? ` (${d.countryCode})` : ""}` : "");
+    set("h-postal", d.postal);
+    set("h-tz", d.timezone);
+    set("h-isp", isp);
+    set("h-asn", d.asn ? `AS${d.asn}` : "");
+    set("h-ver", d.version ? `IPv${d.version}` : "");
+    set("h-net", d.networkType ? tr(d.networkType) : "");
+    const coords = $("#h-coords");
+    if (coords) {
+      coords.innerHTML = d.latitude != null && d.longitude != null
+        ? `<a href="https://www.openstreetmap.org/?mlat=${d.latitude}&mlon=${d.longitude}#map=9/${d.latitude}/${d.longitude}" target="_blank" rel="noopener noreferrer">${d.latitude.toFixed(3)}, ${d.longitude.toFixed(3)}</a>`
+        : "–";
+    }
+    const where = $("#where");
+    if (where) where.textContent = [[place, country].filter(Boolean).join(", "), isp].filter(Boolean).join(" · ");
   }
 
   /* ---------- IP lookup ---------- */
@@ -1738,7 +1766,36 @@
   }
 
   function emailHeaders() {
-    const isPublicV4 = (ip) => !/^(10\.|127\.|169\.254\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.)/.test(ip);
+    const isPublicV4 = (ip) => !/^(0\.|10\.|127\.|169\.254\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.)/.test(ip);
+    // Loopback, link-local and unique local IPv6 addresses never identify a sender.
+    const isPublicIp = (ip) => (ip.includes(":") ? !/^(::1?$|fe[89ab]|f[cd])/i.test(ip) : isPublicV4(ip));
+    // RFC 5321 section 4.4: in "from NAME (TCP-info) by ...", NAME is what the sending machine called itself and can be
+    // anything, while the address in brackets inside the parentheses is the one the receiving server saw on the connection.
+    // So read the parenthesized part of the "from" clause first, and fall back to any address in the line.
+    const IPV4_RE = /^(25[0-5]|2[0-4]\d|1?\d?\d)(\.(25[0-5]|2[0-4]\d|1?\d?\d)){3}$/;
+    const isIp = (s) => {
+      if (IPV4_RE.test(s)) return true;
+      const colons = (s.match(/:/g) || []).length;
+      return /^[0-9a-f:]+$/i.test(s) && colons >= 2 && colons <= 7 && (s.includes("::") || colons === 7);
+    };
+    const hopIp = (line) => {
+      const start = line.search(/\bfrom\s/i);
+      if (start >= 0) {
+        let depth = 0, inner = "";
+        for (let i = start + 5; i < line.length; i++) {
+          const ch = line[i];
+          if (depth === 0 && /^\s+by\s/i.test(line.slice(i, i + 12))) break;
+          if (ch === "(") { if (depth++ === 0) continue; }
+          else if (ch === ")") { if (depth > 0 && --depth === 0) { inner += " "; continue; } }
+          if (depth > 0) inner += ch;
+        }
+        const literals = [...inner.matchAll(/\[(?:IPv6:)?([0-9a-f:.]+)\]/gi)].map((m) => m[1]).filter(isIp);
+        if (literals.length) return literals[literals.length - 1];
+        const bare = (inner.match(/[0-9a-f:.]{7,}/gi) || []).filter(isIp);
+        if (bare.length) return bare[bare.length - 1];
+      }
+      return (line.match(/\[(\d{1,3}(?:\.\d{1,3}){3})\]/) || line.match(/\b(\d{1,3}(?:\.\d{1,3}){3})\b/) || line.match(/\[(?:IPv6:)?([0-9a-f:]{6,})\]/i) || [])[1];
+    };
     const domainOf = (v) => ((v || "").match(/@([a-z0-9.-]+\.[a-z]{2,})/i) || [])[1]?.toLowerCase();
     const run = (text) => {
       const fields = parseHeaders(text || "");
@@ -1749,10 +1806,10 @@
         const date = Date.parse((r.split(";").pop() || "").trim());
         const from = (r.match(/from\s+(\S+)/i) || [])[1];
         const by = (r.match(/by\s+(\S+)/i) || [])[1];
-        const ip = (r.match(/\[(\d{1,3}(?:\.\d{1,3}){3})\]/) || r.match(/\b(\d{1,3}(?:\.\d{1,3}){3})\b/) || r.match(/\[(?:IPv6:)?([0-9a-f:]{6,})\]/i) || [])[1];
+        const ip = hopIp(r);
         return { from, by, ip, date: Number.isFinite(date) ? date : null };
       });
-      const origin = hops.find((h) => h.ip && (h.ip.includes(":") || isPublicV4(h.ip)));
+      const origin = hops.find((h) => h.ip && isPublicIp(h.ip));
       const auth = get("authentication-results").join("; ");
       const result = (method) => ((auth.match(new RegExp(`\\b${method}=([a-z]+)`, "i")) || [])[1] || "").toLowerCase();
       const spf = result("spf"), dkim = result("dkim"), dmarc = result("dmarc");

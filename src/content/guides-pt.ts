@@ -5,7 +5,7 @@ export const GUIDES_PT: Record<string, GuideMeta> = {
   "how-to-find-your-ip-address": {
     title: "Como descobrir meu endereço IP em qualquer dispositivo",
     description: "Descubra seu IP público e privado no Windows, Mac, iPhone, Android e Linux, com o passo a passo de cada um, além do IP do roteador e de um site.",
-    translated: "2026-12-06",
+    translated: "2026-12-14",
   },
   "what-is-an-ip-address": {
     title: "O que é endereço IP? Significado, tipos e exemplos",
@@ -20,12 +20,12 @@ export const GUIDES_PT: Record<string, GuideMeta> = {
   "what-is-my-ip-address": {
     title: "Qual é o meu IP? IP público, local, IPv4 e IPv6",
     description: "Seu IP é o número público que todo site vê quando você se conecta. Saiba qual endereço é o seu, por que você pode ter dois e como verificar cada um.",
-    translated: "2026-12-06",
+    translated: "2026-12-14",
   },
   "can-someone-track-you-by-ip-address": {
     title: "Dá para rastrear você pelo IP? Veja o que ele revela",
     description: "Um endereço IP revela sua localização aproximada e seu provedor, não o seu endereço residencial. Veja o que os outros podem e não podem descobrir com ele.",
-    translated: "2026-12-06",
+    translated: "2026-12-14",
   },
   "how-to-hide-your-ip-address": {
     title: "Como esconder meu IP em qualquer dispositivo: 5 métodos",
