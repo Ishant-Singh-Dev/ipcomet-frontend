@@ -1562,7 +1562,7 @@ curl -6 https://ipcomet.com/api/ip</code></pre>
 <p>One thing dynamic DNS cannot fix is carrier-grade NAT, where your provider shares one public address between many customers. If your router's address differs from the one on our <a href="/">IP checker</a>, inbound connections cannot reach you at all, and you need a real public address or a tunnel service. The guide to <a href="/learn/what-is-my-ip-address">which IP address is yours</a> explains why the router and a website can show two different numbers.</p>
 
 <h2>How to set a static local IP</h2>
-<p>The cleanest method is a DHCP reservation. Log in to your router, find the DHCP or LAN settings, locate the device in the client list and reserve its current address against its MAC address. The device keeps using automatic settings and always receives the same address. You will need its MAC address, which is covered in <a href="/learn/what-is-a-mac-address">what is a MAC address</a>. To set it on the device instead, follow <a href="/learn/change-ip-address-windows-11">how to change your IP address on Windows 11</a>.</p>
+<p>The cleanest method is a DHCP reservation. Log in to your router (if you do not know its address, <a href="/learn/find-router-ip-address">find your router's IP address</a> first), find the DHCP or LAN settings, locate the device in the client list and reserve its current address against its MAC address. The device keeps using automatic settings and always receives the same address. You will need its MAC address, which is covered in <a href="/learn/what-is-a-mac-address">what is a MAC address</a>. To set it on the device instead, follow <a href="/learn/change-ip-address-windows-11">how to change your IP address on Windows 11</a>.</p>
 
 <h2>Sources and further reading</h2>
 <ul><li><a href="https://www.rfc-editor.org/rfc/rfc2131.html" rel="noopener">RFC 2131: Dynamic Host Configuration Protocol (IETF)</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc6598.html" rel="noopener">RFC 6598: IANA-Reserved IPv4 Prefix for Shared Address Space (IETF)</a></li></ul>
@@ -1953,6 +1953,7 @@ wget -qO- https://ipcomet.com/api/ip</code></pre>
 <pre><code>(Invoke-RestMethod https://ipcomet.com/api/ip).Trim()</code></pre>
 <p>In Command Prompt (CMD) without curl, ask OpenDNS over DNS instead. The address on the last &ldquo;Address&rdquo; line is your public IPv4 address:</p>
 <pre><code>nslookup -type=A myip.opendns.com 208.67.222.222</code></pre>
+<p>Keep the last part, 208.67.222.222: it tells nslookup to send the question to OpenDNS instead of your computer's default DNS server. If ordinary name lookups on your computer feel slow, the guide on <a href="/learn/fix-slow-dns-lookup">how to fix slow DNS lookup</a> shows how to measure the delay and bring it down.</p>
 <p>Note that <code>ipconfig</code> does not show your public IP. It lists the private address your router gave your computer, such as 192.168.1.20.</p>
 
 <h2>Python</h2>
@@ -2005,7 +2006,7 @@ console.log(ip);</code></pre>
 <p>No key or sign-up is needed. Please keep requests reasonable: checking every few minutes is fine, but calling it in a tight loop may be rate limited. ipcomet does not store or log the addresses it sees, as the <a href="/privacy">privacy page</a> explains. The <a href="/developers">free IP API page</a> lists every endpoint with its exact rate limit. Try it in the browser first with the <a href="/">what is my IP address</a> page.</p>
 
 <h2>Sources and further reading</h2>
-<ul><li><a href="https://curl.se/docs/manpage.html" rel="noopener">curl manual</a></li><li><a href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/invoke-restmethod" rel="noopener">Microsoft: Invoke-RestMethod</a></li><li><a href="https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API" rel="noopener">MDN: Fetch API</a></li></ul>
+<ul><li><a href="https://curl.se/docs/manpage.html" rel="noopener">curl manual</a></li><li><a href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/invoke-restmethod" rel="noopener">Microsoft: Invoke-RestMethod</a></li><li><a href="https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/nslookup" rel="noopener">Microsoft: nslookup</a></li><li><a href="https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API" rel="noopener">MDN: Fetch API</a></li></ul>
 `,
   "how-to-choose-an-ip-checker": `
 <p>Every "what is my IP" site shows you the same number. The address your connection presents to the internet is a fact, not an opinion, and no tool can show you a different one. So if the headline answer is identical everywhere, what actually separates these sites, and how should you pick one?</p>
