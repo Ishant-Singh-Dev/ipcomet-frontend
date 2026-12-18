@@ -26,7 +26,7 @@ export const TOOLS: Tool[] = [
     name: "IP Lookup",
     desc: "Location, ISP and ASN of any IP or domain",
     title: "IP Lookup and IP Checker: Location, ISP and Owner of Any IP",
-    description: "Free IP checker and lookup tool. Enter any IP address or domain to see its location, ISP, ASN and hostname. IPv4 and IPv6 supported.",
+    description: "Free IP lookup and IP checker. Enter any IP address or domain to see its location, ISP, ASN and hostname. IPv4 and IPv6 supported.",
   },
   {
     id: "dns",
@@ -50,7 +50,7 @@ export const TOOLS: Tool[] = [
     name: "IP Reputation",
     desc: "VPN, proxy, Tor and blocklist check",
     title: "VPN Checker: IP Reputation, Proxy and Blacklist Test",
-    description: "Free VPN checker. See if an IP looks like a VPN, proxy, Tor exit or data center, and whether it is on spam and abuse blocklists.",
+    description: "Free VPN checker and IP reputation check. See if an IP looks like a VPN, proxy, Tor exit or data center, and whether it is on spam and abuse blocklists.",
   },
   {
     id: "proxy-checker",
@@ -114,7 +114,7 @@ export const TOOLS: Tool[] = [
     name: "WebRTC Leak Test",
     desc: "See if your browser leaks your real IP",
     title: "WebRTC Leak Test: Is Your VPN Leaking Your IP?",
-    description: "Test whether your browser exposes your real IP address through WebRTC, even on a VPN or proxy. The check asks a public STUN server, like a video call does.",
+    description: "Free WebRTC leak test: check whether your browser exposes your real IP address through WebRTC, even on a VPN or proxy. It asks a public STUN server, like a video call does.",
   },
   {
     id: "subnet",

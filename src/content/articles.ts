@@ -156,8 +156,9 @@ export const ARTICLES: ArticleMeta[] = [
   {
     slug: "find-printer-ip-address",
     title: "How to Find a Printer's IP Address (Windows, Mac and Router)",
-    description: "Need your printer's IP address? Five quick ways to find it on Windows or Mac, from the printer's screen to your router's list, and how to keep it fixed.",
+    description: "Need your printer's IP address? Five quick ways to find or print it on Windows or Mac, from the printer's screen to your router's list, and how to keep it fixed.",
     published: "2026-10-07",
+    updated: "2026-12-18",
     readMin: 4,
     tools: ["lookup", "ip"],
     related: ["find-router-ip-address", "public-vs-private-ip-address", "what-is-a-mac-address"],
@@ -195,6 +196,7 @@ export const ARTICLES: ArticleMeta[] = [
     title: "Is My VPN Working? How to Test It in 5 Minutes",
     description: "Six quick tests to check that your VPN is really working: IP, IPv6, WebRTC, DNS, time zone and kill switch. See what each result means and what to do next.",
     published: "2026-10-08",
+    updated: "2026-12-18",
     readMin: 6,
     tools: ["reputation", "webrtc", "ip"],
     related: ["webrtc-leak-explained", "how-to-hide-your-ip-address", "why-is-my-ip-location-wrong"],
