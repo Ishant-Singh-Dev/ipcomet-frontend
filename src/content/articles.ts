@@ -508,6 +508,15 @@ export const ARTICLES: ArticleMeta[] = [
     tools: ["email-headers", "lookup", "reputation"],
     related: ["can-someone-track-you-by-ip-address", "what-is-reverse-dns", "why-is-my-ip-location-wrong", "is-my-ip-address-blacklisted"],
   },
+  {
+    slug: "what-is-an-ssid",
+    title: "What Is an SSID? How to Find and Change Your Wi-Fi Name",
+    description: "An SSID is the name of your Wi-Fi network. Find it on Windows, Mac, iPhone or Android, then change it on your router or in your provider's app.",
+    published: "2026-12-18",
+    readMin: 7,
+    tools: ["speed", "ip"],
+    related: ["find-router-ip-address", "what-is-my-default-gateway", "find-printer-ip-address"],
+  },
 ];
 
 export const articleBySlug = (slug: string) => ARTICLES.find((a) => a.slug === slug);

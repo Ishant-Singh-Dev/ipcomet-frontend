@@ -1072,7 +1072,7 @@ curl -6 https://ipcomet.com/api/ip</code></pre>
 <p>Run <code>ip addr</code> or <code>hostname -I</code> in a terminal.</p>
 
 <h2>Find the IP address of your router</h2>
-<p>Your router's address, also called the <a href="/learn/what-is-my-default-gateway">default gateway</a>, is different again. We cover it step by step in <a href="/learn/find-router-ip-address">how to find your router's IP address</a>. To find a printer's address, see <a href="/learn/find-printer-ip-address">how to find a printer's IP address</a>.</p>
+<p>Your router's address, also called the <a href="/learn/what-is-my-default-gateway">default gateway</a>, is different again. We cover it step by step in <a href="/learn/find-router-ip-address">how to find your router's IP address</a>. To find a printer's address, see <a href="/learn/find-printer-ip-address">how to find a printer's IP address</a>. To find or change the name of your Wi-Fi network, read <a href="/learn/what-is-an-ssid">what an SSID is</a>.</p>
 
 <h2>Find the IP address of a website</h2>
 <p>Type the domain into our <a href="/lookup">IP lookup</a> and it returns the address of the server behind the site, with its location and owner. For all of a domain's records, use the <a href="/dns">DNS lookup</a>.</p>
@@ -1127,6 +1127,7 @@ curl -6 https://ipcomet.com/api/ip</code></pre>
 <li>Enter the username and password from the router's sticker, or the ones you set.</li>
 <li>Change the default admin password straight away. Unchanged defaults are a common way routers get compromised.</li>
 </ol>
+<p>The wireless settings page is also where you rename your network. Our guide on <a href="/learn/what-is-an-ssid">what an SSID is and how to change your Wi-Fi name</a> gives the menu paths for common routers and provider apps.</p>
 
 <h2>Router IP vs your public IP</h2>
 <p>These are different addresses. The router's address is private and only works inside your home network. Your public address is the one the internet sees, and you can check it on our <a href="/">IP checker</a>. If you want to know why they differ, read <a href="/learn/public-vs-private-ip-address">public vs private IP addresses</a>.</p>
@@ -1454,7 +1455,7 @@ curl -6 https://ipcomet.com/api/ip</code></pre>
 <li><strong>iPhone:</strong> Settings, then Wi-Fi, tap the (i) next to your network, and read Router.</li>
 <li><strong>Android:</strong> Settings, then Wi-Fi, tap your network and read Gateway. Some phones hide it under an Advanced or View more section.</li>
 </ul>
-<p>Our step-by-step guide to each menu is <a href="/learn/find-router-ip-address">how to find your router's IP address</a>, since on a home network the two are the same number. For your device's own address, see <a href="/learn/how-to-find-your-ip-address">how to find your IP address on any device</a>.</p>
+<p>Our step-by-step guide to each menu is <a href="/learn/find-router-ip-address">how to find your router's IP address</a>, since on a home network the two are the same number. For your device's own address, see <a href="/learn/how-to-find-your-ip-address">how to find your IP address on any device</a>. Once you can open the router's settings, you can also <a href="/learn/what-is-an-ssid">change your Wi-Fi name</a> there.</p>
 
 <h3>What these commands showed on a real network</h3>
 <p>We ran the macOS commands on 29 October 2026 on a Mac with a wired connection to an office network. <code>route -n get default</code> returned the gateway 172.20.64.1 on interface en6. <code>ipconfig getoption en6 router</code>, which reads the Router option from the DHCP lease, returned the same address, and <code>ipconfig getoption en6 subnet_mask</code> returned 255.255.252.0. Three pings to the gateway came back with an average of 2.3 ms and no loss.</p>
@@ -3169,5 +3170,105 @@ Received: from [192.168.1.20] (host-203-0-113-45.example.com [203.0.113.45])
 
 <h2>Sources and further reading</h2>
 <ul><li><a href="https://www.rfc-editor.org/rfc/rfc5321.html#section-4.4" rel="noopener">RFC 5321, section 4.4: trace information and the Received line (IETF)</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc5322.html#section-3.6.7" rel="noopener">RFC 5322, section 3.6.7: trace fields (IETF)</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc8601.html" rel="noopener">RFC 8601: the Authentication-Results header (IETF)</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc7208.html" rel="noopener">RFC 7208: Sender Policy Framework (IETF)</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc7489.html" rel="noopener">RFC 7489: DMARC (IETF)</a></li><li><a href="https://support.google.com/mail/answer/29436" rel="noopener">Gmail Help: trace an email with its full header</a></li><li><a href="https://support.microsoft.com/en-us/office/view-internet-message-headers-in-outlook-cd039382-dc6e-4264-ac74-c048563d212c" rel="noopener">Microsoft Support: view internet message headers in Outlook</a></li><li><a href="https://help.yahoo.com/kb/SLN28478.html" rel="noopener">Yahoo Help: view the raw message</a></li><li><a href="https://www.arin.net/about/relations/law_enforcement/faq/" rel="noopener">ARIN: law enforcement FAQ (geolocation and WHOIS records)</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc5737.html" rel="noopener">RFC 5737: IPv4 addresses reserved for documentation</a></li></ul>
+`,
+  "what-is-an-ssid": `
+<p>An <strong>SSID</strong> (service set identifier) is the name of a Wi-Fi network, the one your phone or laptop lists when it looks for networks.</p>
+<p>To change it, sign in to your router's admin page or your internet provider's app, type a new name in the network name (SSID) field and save, then connect each device again using the new name. To find your current name, open the Wi-Fi settings on a connected device and look for the network marked as connected. If nobody has changed the name since setup, it is usually printed on the router's label.</p>
+
+<h2>What is an SSID?</h2>
+<p>The <strong>SSID</strong> is the name a Wi-Fi network uses to announce itself to nearby devices. <a href="https://support.apple.com/en-us/102766" rel="noopener">Apple's router guide</a> defines it as the name nearby users see in their list of available Wi-Fi networks. <a href="https://learn.microsoft.com/en-us/windows/win32/nativewifi/dot11-ssid" rel="noopener">Microsoft's Wi-Fi programming documentation</a> gives its maximum length as 32 bytes. Anyone within range can see a network's name, whether or not they know its password.</p>
+<p>The SSID and the Wi-Fi password are separate settings: the name tells devices which network to join, and the <strong>Wi-Fi password</strong> is the key that decides who is allowed in.</p>
+
+<h2>How do you find your Wi-Fi name (SSID)?</h2>
+<p>The quickest place to look is the Wi-Fi list on any device that is already connected. The name of the network marked as connected is your SSID.</p>
+<div class="tw"><table><tbody>
+<tr><th>Device</th><th>Where to look</th></tr>
+<tr><td>Windows 11</td><td>Select Start, then Settings, then Network &amp; internet, then Wi-Fi. The network you are on is listed there with a link to its properties. You can also select the network icon on the taskbar to open quick settings.</td></tr>
+<tr><td>Mac</td><td>Click the Wi-Fi icon in the menu bar. Or open System Settings and click Wi-Fi in the sidebar. The connected network's name is shown next to its connection status.</td></tr>
+<tr><td>iPhone and iPad</td><td>Open Settings and tap Wi-Fi. The network with a blue checkmark next to it is the one you are on.</td></tr>
+<tr><td>Android</td><td>Open the Settings app and tap Network &amp; internet, then Internet. <a href="https://support.google.com/android/answer/9075847?hl=en" rel="noopener">Android Help</a> says some of these steps only work on Android 12 and later. Phone makers also rename these menus on some models.</td></tr>
+<tr><td>The router itself</td><td>If the name was never changed, check the label. <a href="https://www.asus.com/us/support/FAQ/1011433" rel="noopener">ASUS</a>, for example, prints the default Wi-Fi name and password on a label on the back of its routers.</td></tr>
+</tbody></table></div>
+
+<h3>Why does the Terminal on a Mac show "redacted"?</h3>
+<p>Current macOS hides the Wi-Fi name from command-line tools. We checked this on 18 December 2026 on a Mac running macOS 26.7.1 while it was connected to Wi-Fi:</p>
+<div class="tw"><table><tbody>
+<tr><th>What we ran</th><th>What it printed</th></tr>
+<tr><td><code>networksetup -getairportnetwork en0</code></td><td>"You are not associated with an AirPort network." The Mac was connected at the time.</td></tr>
+<tr><td><code>ipconfig getsummary en0</code></td><td>The SSID line read <code>&lt;redacted&gt;</code></td></tr>
+<tr><td><code>system_profiler SPAirPortDataType</code></td><td>The current network was listed as <code>&lt;redacted&gt;</code>. The band and security were still shown: channel 36 (5 GHz, 80 MHz), WPA2 Personal.</td></tr>
+</tbody></table></div>
+<p>macOS hides the name because a Wi-Fi name can give away where you are, so it only hands the name to apps that have Location Services permission.</p>
+<p>An Apple engineer on <a href="https://developer.apple.com/forums/thread/732431" rel="noopener">Apple's developer forums</a> quotes the CoreWLAN header: SSID information is not available unless Location Services is turned on and the user has allowed the app that asks for it.</p>
+<p>On a Mac, read the name from the Wi-Fi menu or System Settings. The <code>system_profiler</code> output is still useful for seeing which band and security mode you are connected with.</p>
+
+<h2>How do you change your Wi-Fi name?</h2>
+<p>You change the name on the device that creates the network: your router, or your provider's gateway if it is also your router. The Wi-Fi settings on a phone or laptop cannot rename the network; the router's admin page or the provider's app can.</p>
+<ol>
+<li>Find the router's address, which is your device's default gateway. Our guide on <a href="/learn/find-router-ip-address">how to find your router's IP address</a> shows where to look on each system, and <a href="/learn/what-is-my-default-gateway">what a default gateway is</a> explains the term.</li>
+<li>On a device connected to the network, open that address in a browser, or the web address your router's maker gives (see the table below). Sign in with the router's admin username and password.</li>
+<li>Open the wireless settings and find the field labeled Network name, Wi-Fi name or SSID. If the router shows a separate name for each band (2.4 GHz, 5 GHz or 6 GHz), give them all the same new name. Apple says devices might not connect reliably when the bands have different names.</li>
+<li>Type the new name and save or apply. If you made the change over Wi-Fi, you are disconnected when you save.</li>
+<li>Connect each device again: pick the new name and enter the same password as before.</li>
+</ol>
+<p>If your router or gateway is managed through an app, make the change there. These are the paths the makers and providers give in their own help pages, from <a href="https://tp-link.com/support/faq/2215" rel="noopener">TP-Link</a>, <a href="https://kb.netgear.com/23439/" rel="noopener">Netgear</a>, <a href="https://www.asus.com/us/support/FAQ/1011433" rel="noopener">ASUS</a>, <a href="https://support.google.com/googlenest/answer/6263617" rel="noopener">Google Nest</a>, <a href="https://www.xfinity.com/support/articles/view-change-wifi-password" rel="noopener">Xfinity</a> and <a href="https://www.att.com/support/article/internet/KM1203150/" rel="noopener">AT&amp;T</a>:</p>
+<div class="tw"><table><tbody>
+<tr><th>Router or provider</th><th>Where to change the name</th></tr>
+<tr><td>TP-Link (web page)</td><td>Go to tplinkwifi.net, sign in, then Advanced, Wireless, Wireless Settings. On Wi-Fi 8 models it is Wi-Fi, Main Network.</td></tr>
+<tr><td>Netgear (web page)</td><td>Go to www.routerlogin.net, sign in, select Wireless, enter the new name in the Name (SSID) field, then Apply.</td></tr>
+<tr><td>ASUS (web page)</td><td>Go to www.asusrouter.com, sign in, then Wireless, General. On newer firmware it is Network, Main network profile.</td></tr>
+<tr><td>Google Nest Wifi and Google Wifi</td><td>In the Google Home app, tap Home, Wifi, Network settings, enter a new network name and tap Save.</td></tr>
+<tr><td>Xfinity gateway</td><td>In the Xfinity app, select the WiFi tab, then WiFi details, then Edit WiFi settings, and save.</td></tr>
+<tr><td>AT&amp;T gateway</td><td>In the Smart Home Manager app, tap Network (Wi-Fi), then Edit next to the Wi-Fi details you want to change.</td></tr>
+</tbody></table></div>
+<p>Menus change between firmware versions. If a label on your screen is different, look for Wireless or Wi-Fi in the main menu.</p>
+
+<h3>What happens after you rename your network?</h3>
+<p>Every device that knew the old name loses its connection and has to join again. <a href="https://www.xfinity.com/support/articles/view-change-wifi-password" rel="noopener">Xfinity</a>, <a href="https://www.gfiber.com/support/en/answer/1885/" rel="noopener">Google Fiber</a>, <a href="https://kb.netgear.com/23439/" rel="noopener">Netgear</a> and <a href="https://tp-link.com/support/faq/2215" rel="noopener">TP-Link</a> all say so in their help pages.</p>
+<p>On a phone or laptop you pick the new name and type the password. Printers, smart speakers and cameras often have no keyboard, so they may need their own setup screen or app. Our guide on <a href="/learn/find-printer-ip-address">finding a printer's IP address</a> helps you check that a printer is back on the network.</p>
+<p>To check that a device is back online, open our <a href="/speed-test">speed test</a> on it.</p>
+
+<h2>What makes a good Wi-Fi name?</h2>
+<p>Pick a name that is unique, says nothing about you, and is the same on every band. <a href="https://support.apple.com/en-us/102766" rel="noopener">Apple's recommended router settings</a> ask for a single, unique, case-sensitive name for all bands. Apple says that if the 2.4 GHz, 5 GHz and 6 GHz bands have different names, devices might not connect reliably to your network or to all of its bands.</p>
+<p>Apple also warns against common or default names such as linksys, netgear, dlink, wireless or 2wire.</p>
+<ul>
+<li>Leave out your name, address and apartment number.</li>
+<li>Check that there is no space at the start or end of the name. Google's Nest help warns about this.</li>
+<li>Stay within your router's limit. Microsoft's documentation gives 32 bytes as the maximum, Google Fiber accepts 1 to 32 characters and ASUS up to 32 characters.</li>
+<li>If you use accents or emoji, count bytes rather than letters. In UTF-8 (<a href="https://www.rfc-editor.org/rfc/rfc3629" rel="noopener">RFC 3629</a>) a plain letter or digit takes one byte and other characters take two to four, so a name with emoji reaches 32 bytes sooner.</li>
+</ul>
+
+<h2>Should you hide your SSID?</h2>
+<p>No. A <strong>hidden network</strong> is one whose router does not broadcast its name, and hiding the name does not protect the network. <a href="https://learn.microsoft.com/en-us/previous-versions/tn-archive/bb726942(v=technet.10)" rel="noopener">older Microsoft guide to non-broadcast networks</a> says a hidden network is not undetectable, because devices that connect to it send its name in their probe requests, and it recommends against using hidden networks.</p>
+<p>Apple recommends leaving the hidden network setting disabled. It says hiding the name does not secure the network and can expose information that identifies you and the hidden networks you use. Apple also notes that a device on a hidden network may show a privacy warning.</p>
+<p>To keep people out, use the router's security setting: Apple recommends WPA3 Personal, or WPA2/WPA3 Transitional for older devices.</p>
+
+<h2>Frequently asked questions</h2>
+<h3>Is the SSID the same as the Wi-Fi password?</h3>
+<p>No. The SSID is the network's name, which nearby devices can see. The password is the key a device needs to join, and changing one leaves the other as it was.</p>
+<h3>Can two Wi-Fi networks have the same SSID?</h3>
+<p>Yes. Apple recommends that every router on your network use the same name for every band, so one home network with several routers has a single SSID. Two separate networks, such as yours and a neighbor's, can also share a name by chance. Apple advises a unique name so your devices are less likely to run into other networks that use it.</p>
+<h3>How long can a Wi-Fi name be?</h3>
+<p>Up to 32 bytes, the maximum in Microsoft's Wi-Fi documentation. That is 32 plain letters and digits. Your router's own limit is the one that counts: Google Fiber, for example, allows 1 to 32 characters.</p>
+
+<h2>Sources and further reading</h2>
+<ul>
+<li><a href="https://support.apple.com/en-us/102766" rel="noopener">Apple: Recommended settings for Wi-Fi routers and access points</a></li>
+<li><a href="https://learn.microsoft.com/en-us/windows/win32/nativewifi/dot11-ssid" rel="noopener">Microsoft Learn: DOT11_SSID structure</a> (SSID length in bytes, maximum 32)</li>
+<li><a href="https://learn.microsoft.com/en-us/previous-versions/tn-archive/bb726942(v=technet.10)" rel="noopener">Microsoft: Non-broadcast Wireless Networks with Microsoft Windows</a></li>
+<li><a href="https://support.microsoft.com/en-us/windows/connect-to-a-wi-fi-network-in-windows-1f881677-b569-0cd5-010d-e3cd3579d263" rel="noopener">Microsoft Support: Connect to a Wi-Fi network in Windows</a></li>
+<li><a href="https://support.apple.com/guide/mac-help/mh11935/mac" rel="noopener">Apple: Wi-Fi settings on Mac</a> and <a href="https://support.apple.com/guide/mac-help/mchlp1180/mac" rel="noopener">Connect your Mac to the internet using Wi-Fi</a></li>
+<li><a href="https://support.apple.com/en-us/111107" rel="noopener">Apple: Connect to Wi-Fi on your iPhone or iPad</a></li>
+<li><a href="https://developer.apple.com/forums/thread/732431" rel="noopener">Apple Developer Forums: SSID access and Location Services</a></li>
+<li><a href="https://support.google.com/android/answer/9075847?hl=en" rel="noopener">Android Help: Connect to Wi-Fi networks on Android</a></li>
+<li><a href="https://support.google.com/googlenest/answer/6263617" rel="noopener">Google Nest Help: Change Wi-Fi network name</a></li>
+<li><a href="https://www.gfiber.com/support/en/answer/1885/" rel="noopener">Google Fiber: Change your network name and password</a></li>
+<li><a href="https://tp-link.com/support/faq/2215" rel="noopener">TP-Link: How to change the Wi-Fi name and password</a></li>
+<li><a href="https://kb.netgear.com/23439/" rel="noopener">Netgear: How do I change my WiFi network name or password?</a></li>
+<li><a href="https://www.asus.com/us/support/FAQ/1011433" rel="noopener">ASUS: How to change the WiFi name and password</a></li>
+<li><a href="https://www.xfinity.com/support/articles/view-change-wifi-password" rel="noopener">Xfinity: View and change your WiFi network name and password</a></li>
+<li><a href="https://www.att.com/support/article/internet/KM1203150/" rel="noopener">AT&amp;T: Change your Wi-Fi info</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc3629" rel="noopener">RFC 3629: UTF-8</a> (a character takes 1 to 4 bytes)</li>
+</ul>
 `,
 };
