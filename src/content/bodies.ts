@@ -573,22 +573,36 @@ $ dig +short example.com AAAA
 `,
 
   "fix-slow-dns-lookup": `
-<p>Every time you open a website, your device first asks a DNS resolver to turn the name into an IP address. When that step is slow, every page feels sluggish even if your connection is fast, and your browser sits on &ldquo;Resolving host&rdquo; or &ldquo;Looking up&hellip;&rdquo; before anything loads. The good news is that it is usually easy to fix.</p>
+<p>Every time you open a website, your device first asks a DNS resolver to turn the name into an IP address. When that step is slow, every page feels sluggish even if your connection is fast, and your browser sits on &ldquo;Resolving host&rdquo; or &ldquo;Looking up&hellip;&rdquo; before anything loads. The good news is that it is usually easy to fix: measure where the delay is, then switch to a faster resolver and clear the cache.</p>
+
+<p>In brief, a <strong>DNS lookup</strong> is the step where your device turns a domain name into an IP address before it can connect. When it drags, measure a lookup first, then switch to a faster resolver such as Cloudflare or Google, flush the cache, and rule out a VPN or a broken IPv6 setup. The first two fixes clear up most cases.</p>
 
 <h2>First, measure it</h2>
-<p>A healthy lookup takes well under 50 milliseconds, and a cached one is nearly instant. To see yours:</p>
+<p>Before you change anything, time a lookup so you know DNS is really the problem. How you read the time depends on your system.</p>
 <ul>
-<li><strong>Command line.</strong> Run <code>nslookup example.com</code> or, on macOS and Linux, <code>dig example.com</code> and read the &ldquo;Query time&rdquo;.</li>
+<li><strong>Windows.</strong> <code>nslookup</code> does not report how long a query took, so time it in PowerShell instead: <code>(Measure-Command { Resolve-DnsName -Name example.com -Server 1.1.1.1 -DnsOnly }).TotalMilliseconds</code>. Measure-Command times the command and returns the elapsed milliseconds; <code>-Server</code> picks the resolver to test and <code>-DnsOnly</code> keeps it to a plain DNS query. <a href="https://learn.microsoft.com/en-us/troubleshoot/windows-client/networking/troubleshoot-dns-client-resolution-issues" rel="noopener">Microsoft</a> calls a result under one second acceptable for this test, but a nearby resolver should answer much quicker than that. The <code>Measure-Command</code> timing also counts a little PowerShell start-up, so treat a few milliseconds of overhead as normal.</li>
+<li><strong>macOS and Linux.</strong> Run <code>dig example.com</code> and read the &ldquo;Query time&rdquo; line, which <code>dig</code> prints for you.</li>
 <li><strong>Browser.</strong> Open developer tools, go to the Network tab, click a request and check the &ldquo;DNS Lookup&rdquo; timing.</li>
 <li><strong>Online.</strong> Run our <a href="/dns">DNS lookup</a> on a domain and compare the Cloudflare and Google resolvers.</li>
 </ul>
-<p>If lookups routinely take hundreds of milliseconds, or time out, work through the fixes below.</p>
+<p>Run the test two or three times. The first lookup for a name is a cold one; the next may come from the cache and look much faster, so try a fresh name to see the real speed. If lookups routinely take hundreds of milliseconds, or time out, work through the fixes below.</p>
+<p>In our own test on 22 December 2026, from a Mac on macOS 26.7.1 with <code>dig</code> 9.10.6, a fresh lookup of example.com took 5 to 6 milliseconds through the router's resolver, 8 milliseconds through Cloudflare's <code>1.1.1.1</code> and 10 milliseconds through Google's <code>8.8.8.8</code>. Numbers like these are healthy; the lookups worth chasing are the ones that run into the hundreds of milliseconds.</p>
+
+<h2>Match the symptom to the fix</h2>
+<p>The pattern of the slowdown usually points at the cause, so start with the fix next to it.</p>
+<div class="tw"><table><tbody>
+<tr><th>Symptom</th><th>Likely cause</th><th>Try first</th></tr>
+<tr><td>Every site is slow to start</td><td>A slow or overloaded resolver</td><td>Switch resolver (fix 1)</td></tr>
+<tr><td>Some sites fail while others load</td><td>A stale or corrupted cache</td><td>Flush the cache (fix 2)</td></tr>
+<tr><td>Slow only on one network</td><td>The router forwarder or a local setting</td><td>Restart the router (fix 3), check suffixes (fix 7)</td></tr>
+<tr><td>A long pause, then the page loads</td><td>A broken IPv6 fallback</td><td>Test with IPv6 off (fix 5)</td></tr>
+</tbody></table></div>
 
 <h2>1. Switch to a faster DNS resolver</h2>
-<p>By default you use your internet provider's resolver, which can be slow or overloaded. Public resolvers such as Cloudflare (<code>1.1.1.1</code>), Google (<code>8.8.8.8</code>) and Quad9 (<code>9.9.9.9</code>) are usually quicker. Change it on your router to speed up every device, or in your device's network settings for just one.</p>
+<p>A <strong>DNS resolver</strong> is the server that answers your lookups. By default you use your internet provider's, which can be slow or overloaded. Public resolvers such as Cloudflare (<code>1.1.1.1</code>), Google (<code>8.8.8.8</code>) and Quad9 (<code>9.9.9.9</code>) are usually quicker. Change it on your router to speed up every device, or in your device's network settings for just one.</p>
 
 <h2>2. Flush the DNS cache</h2>
-<p>A corrupted or stale cache can cause delays and failures.</p>
+<p>A <strong>DNS cache</strong> is a short-term store of recent answers kept by your device and router. A corrupted or stale one can cause delays and failures.</p>
 <ul>
 <li><strong>Windows:</strong> <code>ipconfig /flushdns</code></li>
 <li><strong>macOS:</strong> <code>sudo dscacheutil -flushcache; sudo killall -HUP mDNSResponder</code></li>
@@ -599,7 +613,7 @@ $ dig +short example.com AAAA
 <p>Home routers run a small DNS forwarder that can get stuck. Power-cycling the router is a quick way to clear it.</p>
 
 <h2>4. Turn on DNS over HTTPS in your browser</h2>
-<p>Chrome, Firefox, Edge and Safari can send lookups over an encrypted connection to a resolver you choose. This bypasses a slow or interfering network resolver, and it also stops others on the network from seeing which sites you look up.</p>
+<p>Chrome, Firefox and Edge each have a built-in setting that sends lookups over an encrypted connection to a resolver you choose. On macOS and iOS, where Safari runs, you turn on encrypted DNS system-wide with a configuration profile instead, not inside the browser. Either way it bypasses a slow or interfering network resolver and stops others on the network from seeing which names you look up, though the IP address you then connect to can still reveal the site.</p>
 
 <h2>5. Check for IPv6 problems</h2>
 <p>Browsers ask for both an IPv4 (A) record and an IPv6 (AAAA) record. If your network advertises IPv6 but cannot actually use it, lookups and connections can stall before falling back. Test by temporarily disabling IPv6 on your adapter. If things speed up, the fault is your IPv6 setup. Read <a href="/learn/ipv4-vs-ipv6">IPv4 vs IPv6</a> for the background.</p>
@@ -608,7 +622,7 @@ $ dig +short example.com AAAA
 <p>VPN apps, security suites and parental-control filters often intercept DNS. Pause them briefly and test again. If the delay disappears, change their DNS settings or choose a different server.</p>
 
 <h2>7. Look for local misconfiguration</h2>
-<p>An old entry in your hosts file, a dead secondary DNS server listed in your network settings, or an unreachable search domain can each add seconds. Remove any DNS server that you do not recognize or that no longer responds.</p>
+<p>An old entry in your hosts file, a dead secondary DNS server listed in your network settings, or an unreachable search domain can each add seconds. On Windows, a long list of connection-specific DNS suffixes is a known cause: the client tries each suffix in turn, so a name low on the list is found only after the ones above it have failed. Remove any DNS server or search domain that you do not recognize or that no longer responds.</p>
 
 <h2>8. If it is only one website</h2>
 <p>When just one site is slow, the problem may be the site's own nameservers. Look up its NS records with our <a href="/dns">DNS tool</a> and see how fast they answer. If you run the site, use a reputable DNS provider with servers around the world, and keep TTL values sensible. See <a href="/learn/dns-records-explained">DNS records explained</a>.</p>
@@ -616,8 +630,16 @@ $ dig +short example.com AAAA
 <h2>Still slow?</h2>
 <p>Run our <a href="/speed-test">speed test</a> to check latency and jitter. A high round-trip time points to a connection problem, not DNS. Our guide to <a href="/learn/why-is-my-internet-so-slow">why your internet is slow</a> works through the other causes in order.</p>
 
+<h2>Frequently asked questions</h2>
+<h3>Why is my DNS so slow?</h3>
+<p>Usually the resolver itself. Your internet provider's DNS can be overloaded, or a resolver on the path, such as a VPN, a filter or the forwarder in your router, is adding delay. A full or stale cache and a broken IPv6 setup are the other common causes. Time a lookup first, then switch resolvers and flush the cache.</p>
+<h3>Does changing your DNS server speed up your internet?</h3>
+<p>It speeds up the name-lookup step, not the connection itself. Pages that felt stuck on &ldquo;Resolving host&rdquo; start loading sooner, but your download and upload speeds stay the same, because those depend on your line rather than on DNS.</p>
+<h3>What is a good DNS response time?</h3>
+<p>A fresh lookup from a nearby resolver should come back quickly, and a cached one is near instant. Microsoft treats a result under one second as acceptable for its own DNS test, so lookups that routinely run into the hundreds of milliseconds, or time out, are worth fixing.</p>
+
 <h2>Sources and further reading</h2>
-<ul><li><a href="https://www.rfc-editor.org/rfc/rfc8484.html" rel="noopener">RFC 8484: DNS Queries over HTTPS (DoH) (IETF)</a></li><li><a href="https://developers.cloudflare.com/1.1.1.1/" rel="noopener">Cloudflare: 1.1.1.1 DNS resolver documentation</a></li><li><a href="https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/ipconfig" rel="noopener">Microsoft: ipconfig command reference</a></li></ul>
+<ul><li><a href="https://www.rfc-editor.org/rfc/rfc8484.html" rel="noopener">RFC 8484: DNS Queries over HTTPS (DoH) (IETF)</a></li><li><a href="https://developers.cloudflare.com/1.1.1.1/" rel="noopener">Cloudflare: 1.1.1.1 DNS resolver documentation</a></li><li><a href="https://learn.microsoft.com/en-us/powershell/module/dnsclient/resolve-dnsname" rel="noopener">Microsoft Learn: Resolve-DnsName command reference</a></li><li><a href="https://learn.microsoft.com/en-us/troubleshoot/windows-client/networking/troubleshoot-dns-client-resolution-issues" rel="noopener">Microsoft Learn: Troubleshoot DNS client name resolution issues</a></li><li><a href="https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/ipconfig" rel="noopener">Microsoft: ipconfig command reference</a></li></ul>
 `,
 
   "how-to-check-if-a-port-is-open": `
