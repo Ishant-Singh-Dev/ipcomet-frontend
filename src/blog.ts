@@ -86,7 +86,7 @@ const TOPICS: Array<{ title: string; blurb: string; slugs: string[] }> = [
   {
     title: "Privacy, VPNs and tracking",
     blurb: "What your IP address and browser reveal, how to hide it and how to check that it worked.",
-    slugs: ["how-to-hide-your-ip-address", "can-someone-track-you-by-ip-address", "what-your-browser-reveals", "is-my-vpn-working", "webrtc-leak-explained", "is-my-ip-address-blacklisted"],
+    slugs: ["how-to-hide-your-ip-address", "vpn-vs-proxy", "can-someone-track-you-by-ip-address", "what-your-browser-reveals", "is-my-vpn-working", "webrtc-leak-explained", "is-my-ip-address-blacklisted"],
   },
   {
     title: "Proxies",

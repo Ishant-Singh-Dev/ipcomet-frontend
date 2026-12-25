@@ -981,7 +981,7 @@ $ dig +short 2.0.0.127.bl.spamcop.net TXT
 <p>Tor sends your browser traffic through three relays run by volunteers: a guard, a middle relay and an exit (<a href="https://community.torproject.org/relay/types-of-relays/" rel="noopener">Tor Project: types of relays</a>). No single relay knows both who you are and where you are going, and the website sees the exit relay's address instead of yours. Tor is free and gives the most anonymity of the five for browsing, but only for traffic inside Tor Browser. It is slow, it is not suited to streaming or large downloads, and <a href="https://support.torproject.org/tor-browser/general/website-blocking-tor-exits/" rel="noopener">some websites block Tor users</a> because they cannot tell them apart from automated traffic. You can see how a Tor address looks to the world with our <a href="/reputation">IP reputation check</a>.</p>
 
 <h2>3. Use a proxy</h2>
-<p>A proxy forwards requests from one app or browser through another server. It is simple and cheap, and useful for specific jobs such as testing how a site looks from another country. But a proxy usually does not encrypt your traffic, it only covers the app you configure, and it is easy to misconfigure. A browser can also go around it with WebRTC and reveal your real address, so run the <a href="/webrtc">WebRTC leak test</a>. You are trusting the proxy operator completely. Our guide to <a href="/learn/proxy-anonymity-levels">proxy anonymity levels</a> explains which proxies pass your real address on to the site anyway.</p>
+<p>A proxy forwards requests from one app or browser through another server. It is simple and cheap, and useful for specific jobs such as testing how a site looks from another country. But a proxy usually does not encrypt your traffic, it only covers the app you configure, and it is easy to misconfigure. A browser can also go around it with WebRTC and reveal your real address, so run the <a href="/webrtc">WebRTC leak test</a>. You are trusting the proxy operator completely. Our guide to <a href="/learn/proxy-anonymity-levels">proxy anonymity levels</a> explains which proxies pass your real address on to the site anyway. If you are choosing between the first and third methods here, <a href="/learn/vpn-vs-proxy">VPN vs proxy</a> compares them for common tasks.</p>
 
 <h2>4. Use iCloud Private Relay (Apple devices)</h2>
 <p>If you pay for iCloud+, Private Relay sends Safari traffic through two separate relays. Apple runs the first and another company runs the second, so no single party can see both who you are and which sites you visit. The second relay gives you a temporary address, and <a href="https://www.apple.com/icloud/docs/iCloud_Private_Relay_Overview_Dec2021.pdf" rel="noopener">Apple's overview</a> says these addresses map to your country or region. It covers browsing in Safari, DNS lookups and unencrypted traffic in apps, so encrypted traffic from other apps still uses your real address. It is not available in every country or region.</p>
@@ -1708,7 +1708,7 @@ curl -6 https://ipcomet.com/api/ip</code></pre>
 <p>HTTP proxy and SOCKS5 proxy are the two protocols you will see in nearly every proxy list. Both forward your traffic through another address, but they work at different levels, and the right choice depends on what you are sending.</p>
 
 <h2>HTTP and HTTPS proxies</h2>
-<p>An HTTP proxy understands web traffic. For plain http:// pages it reads your request and passes it on, so it can also read, log, cache or change that request. For https:// pages your client asks the proxy to open a tunnel with the <code>CONNECT</code> method and then talks to the website directly inside that tunnel, so the proxy sees which site you connect to but not what you send. Providers label proxies that support this as "HTTP/HTTPS". A proxy that you reach over an encrypted connection to the proxy itself is much rarer, and is the only kind that is strictly an HTTPS proxy.</p>
+<p>An HTTP proxy understands web traffic. For plain http:// pages it reads your request and passes it on, so it can also read, log, cache or change that request. For https:// pages your client asks the proxy to open a tunnel with the <code>CONNECT</code> method and then talks to the website directly inside that tunnel, so the proxy sees which site you connect to but not what you send. Providers label proxies that support this as "HTTP/HTTPS". A proxy that you reach over an encrypted connection to the proxy itself is much rarer, and is the only kind that is strictly an HTTPS proxy. To see what an HTTP proxy logs for each kind of page, look at the test in our <a href="/learn/vpn-vs-proxy">comparison of VPNs and proxies</a>.</p>
 
 <h2>SOCKS5 proxies</h2>
 <p>SOCKS5 works at a lower level and does not care what you are sending. It opens a connection to the destination you name and passes bytes in both directions, so it works with web traffic, email clients, torrent clients, games and any other TCP application, and it can carry UDP traffic as well when the proxy supports it. It supports sign-in with a username and password. It does not read or alter your requests, so it adds no headers.</p>
@@ -1851,7 +1851,7 @@ curl -6 https://ipcomet.com/api/ip</code></pre>
 
 <h2>What actually gives you away</h2>
 <ul>
-<li><strong>WebRTC.</strong> A browser can reveal your real IP through WebRTC even when traffic goes through a proxy or VPN. Test it with the <a href="/webrtc">WebRTC leak test</a>, and see <a href="/learn/how-to-hide-your-ip-address">how to hide your IP address</a> for how proxies compare with a VPN and Tor.</li>
+<li><strong>WebRTC.</strong> A browser can reveal your real IP through WebRTC even when traffic goes through a proxy or VPN. Test it with the <a href="/webrtc">WebRTC leak test</a>, and see <a href="/learn/how-to-hide-your-ip-address">how to hide your IP address</a> for how proxies compare with a VPN and Tor. If you only need to decide between two of them, read <a href="/learn/vpn-vs-proxy">whether a VPN or a proxy fits your task</a>.</li>
 <li><strong>DNS.</strong> If your device looks up website names itself, your resolver sees where you browse. See the DNS note in <a href="/learn/http-vs-socks5-proxy">HTTP vs SOCKS5</a>.</li>
 <li><strong>The IP's reputation.</strong> A clean header does not help if the address belongs to a data center or is on a blocklist. Check the exit IP with the <a href="/reputation">IP reputation tool</a>.</li>
 <li><strong>Browser fingerprint and cookies.</strong> Sites can recognise you from your browser details and from cookies, whatever proxy you use. Our <a href="/browser">browser info page</a> shows what you expose.</li>
@@ -3292,6 +3292,121 @@ Received: from [192.168.1.20] (host-203-0-113-45.example.com [203.0.113.45])
 <li><a href="https://www.xfinity.com/support/articles/view-change-wifi-password" rel="noopener">Xfinity: View and change your WiFi network name and password</a></li>
 <li><a href="https://www.att.com/support/article/internet/KM1203150/" rel="noopener">AT&amp;T: Change your Wi-Fi info</a></li>
 <li><a href="https://www.rfc-editor.org/rfc/rfc3629" rel="noopener">RFC 3629: UTF-8</a> (a character takes 1 to 4 bytes)</li>
+</ul>
+`,
+
+  "vpn-vs-proxy": `
+<p>A <strong>VPN</strong> sends traffic from your whole device through an encrypted tunnel to a server. A <strong>proxy</strong> forwards the traffic of one app, usually a browser, and most proxies add no encryption of their own. Both replace the IP address that websites see with the server's address.</p>
+<p>Choose a VPN for privacy on networks you do not control and for covering every app. Choose a proxy when one program needs a different address and what it sends is already encrypted or not private, for example when you test how a site looks from another country.</p>
+
+<h2>What is the difference between a VPN and a proxy?</h2>
+<p>The difference is how much traffic each one carries and whether it encrypts that traffic on the way to the server.</p>
+<div class="tw"><table><tbody>
+<tr><th>Question</th><th>VPN</th><th>Proxy</th></tr>
+<tr><td>What does it cover?</td><td>The whole device by default. Some can be set to cover only certain apps or routes.</td><td>The app or system setting you configure. Programs that ignore the setting connect directly.</td></tr>
+<tr><td>Is the link to the server encrypted?</td><td>Normally yes, but some VPN apps have been found not to encrypt</td><td>Usually no. A less common type, the HTTPS or secure web proxy, does encrypt it.</td></tr>
+<tr><td>What address do websites see?</td><td>The VPN server's</td><td>The proxy's, unless the proxy passes yours on</td></tr>
+<tr><td>What can your internet provider see?</td><td>That you are connected to a VPN server, and how much data you send</td><td>With an ordinary HTTP proxy, the name of each site you open and everything on http:// pages</td></tr>
+<tr><td>Who do you have to trust?</td><td>The VPN company</td><td>The proxy operator</td></tr>
+<tr><td>How do you set it up?</td><td>An app, or a VPN profile in the system settings</td><td>A server address and port in an app or in the network settings</td></tr>
+</tbody></table></div>
+
+<h2>What is a VPN?</h2>
+<p>A <strong>virtual private network</strong> (VPN) is a virtual network connection on your device that sends your traffic through a tunnel to a server. <a href="https://www.wireguard.com/" rel="noopener">WireGuard</a>, one VPN protocol, encrypts each entire IP packet before sending it to that server. The server decrypts the packet and passes it on under its own address.</p>
+<p>Because this happens at the network level, apps do not need to know about it. On Android, the <a href="https://developer.android.com/develop/connectivity/vpn" rel="noopener">system sends all network traffic through the VPN</a> unless the VPN app sets a list of allowed or excluded apps. Windows calls the same choice force tunnel and split tunnel, and <a href="https://learn.microsoft.com/en-us/windows/security/operating-system-security/network-security/vpn/vpn-routing" rel="noopener">Microsoft says force tunnel is the default</a>. If your VPN has a split tunnelling setting turned on, some of your traffic is going around it.</p>
+
+<h2>What is a proxy?</h2>
+<p>A <strong>proxy server</strong> is a computer that makes connections for an app that has been told to use it. The app sends its request to the proxy, the proxy contacts the website, and the reply comes back the same way.</p>
+<p>Two kinds are common. An HTTP proxy handles web traffic, and a SOCKS5 proxy passes on connections of almost any type. The SOCKS5 name does not promise encryption: <a href="https://www.rfc-editor.org/rfc/rfc1928.html" rel="noopener">RFC 1928</a>, the standard behind it, says its security depends on the authentication and encapsulation methods chosen. Our guide to <a href="/learn/http-vs-socks5-proxy">HTTP and SOCKS5 proxies</a> compares the two.</p>
+
+<h2>What a proxy can see on HTTP and HTTPS pages</h2>
+<p>A proxy sees everything on a plain http:// page and normally only the site's name and port, plus how much data passes, on an https:// page. On 25 December 2026 we ran a small logging proxy on a Mac (macOS 26.7.1, curl 8.7.1) and requested the same address through it twice, first over HTTP and then over HTTPS:</p>
+<pre><code>curl -x http://127.0.0.1:18089 "http://example.com/?q=private-search"
+curl -x http://127.0.0.1:18089 "https://example.com/?q=private-search"</code></pre>
+<div class="tw"><table><tbody>
+<tr><th></th><th>http:// request</th><th>https:// request</th></tr>
+<tr><td>First line the proxy received</td><td><code>GET http://example.com/?q=private-search</code></td><td><code>CONNECT example.com:443</code></td></tr>
+<tr><td>Could it read the search text?</td><td>Yes</td><td>No</td></tr>
+<tr><td>Could it read the page?</td><td>Yes, including the title "Example Domain"</td><td>No, it relayed encrypted TLS data</td></tr>
+</tbody></table></div>
+<p>Test method: the proxy was a short Python script that listened only on the Mac itself. It printed the request line and headers it received. For the HTTP request it also printed part of the page it could read, and for the HTTPS request the first bytes passing in each direction. We made one request of each kind.</p>
+<p>The second result is how the web standard is meant to work. For HTTPS, the browser sends a <code>CONNECT</code> request with <a href="https://www.rfc-editor.org/rfc/rfc9110.html#name-connect" rel="noopener">only the host and port</a>, and the proxy then forwards data without interpreting it. The encryption comes from the website, so it is there with or without a proxy.</p>
+<p>Work and school devices can be an exception. <a href="https://www.cisa.gov/news-events/alerts/2017/03/16/https-interception-weakens-tls-security" rel="noopener">CISA, the US cybersecurity agency, describes</a> HTTPS inspection products that read this traffic by having administrators install their own trusted certificate on each device.</p>
+<p>The site's name is still exposed. <a href="https://chromium.googlesource.com/chromium/src/+/HEAD/net/docs/proxy.md" rel="noopener">Chrome's proxy documentation</a> says the hostname goes to an ordinary HTTP proxy in the clear, so your internet provider or the Wi-Fi owner can read it too. When the proxy itself is reached over TLS, the hostname is hidden from them, though the proxy operator still knows it.</p>
+<p>We then stopped the proxy and ran curl again. The command that named the proxy failed, and the same request without the proxy option went straight to the site. A program that is not told about a proxy does not use it.</p>
+
+<h2>Which one do you need?</h2>
+<p>Start from what you are trying to do:</p>
+<div class="tw"><table><tbody>
+<tr><th>What you want to do</th><th>Better fit</th><th>Why</th></tr>
+<tr><td>Stop your internet provider or a Wi-Fi owner from seeing which sites you use</td><td>VPN</td><td>The site names travel inside the encrypted tunnel</td></tr>
+<tr><td>Hide your IP address in every app</td><td>VPN</td><td>It works for the device, so each app does not need its own setting</td></tr>
+<tr><td>Reach files or tools on a company network</td><td>VPN</td><td>Your employer supplies the profile or the app</td></tr>
+<tr><td>Check how a website looks from another country</td><td>Proxy</td><td>If you set it in that browser only, everything else keeps your normal address</td></tr>
+<tr><td>Send one script or program through several addresses</td><td>Proxy</td><td>Each request can name a different proxy</td></tr>
+<tr><td>Get online at a workplace or school that requires a proxy</td><td>Proxy</td><td>The network's administrator gives you the address or a setup script</td></tr>
+</tbody></table></div>
+<p>For ordinary browsing on public Wi-Fi you may need neither. The US Federal Trade Commission says <a href="https://consumer.ftc.gov/articles/are-public-wi-fi-networks-safe-what-you-need-know" rel="noopener">connecting through public Wi-Fi is usually safe</a> now that most websites use encryption. A VPN still hides the names of the sites from the network's owner.</p>
+
+<h2>Is a VPN safer than a proxy?</h2>
+<p>For most people yes, because a working VPN encrypts everything between the device and its server. <a href="https://support.microsoft.com/en-us/windows/use-a-proxy-server-in-windows-03096c53-0554-4ffe-b6ab-8b1deee8dae1" rel="noopener">Microsoft's Windows help</a> also describes a VPN as the more secure connection of the two.</p>
+<p>With a VPN, you are trusting the company that runs it. In <a href="https://web.archive.org/web/20260926112952/https://www.ftc.gov/business-guidance/blog/2018/02/market-vpn-app" rel="noopener">2018 guidance on VPN apps</a>, the FTC warned that you give the app permission to intercept all of your internet traffic, that some apps did not encrypt it, and that many free ones earn money from ads or from sharing your information. It also said a VPN generally does not make you entirely anonymous.</p>
+<p>A free proxy from a public list asks for the same trust and usually gives you no company name to check. Do not type a password into an http:// page through any proxy, because the operator can read it.</p>
+
+<h3>Both can leak your real address</h3>
+<p>Browsers use WebRTC for video calls, and it can connect outside a proxy. <a href="https://www.rfc-editor.org/rfc/rfc8828.html" rel="noopener">RFC 8828</a> says WebRTC's checks bypass the proxy and reveal your public IP address when direct internet access is allowed. It describes a similar leak for split-tunnel VPNs. Run the <a href="/webrtc">WebRTC leak test</a> after you set up either one.</p>
+
+<h2>Is a browser VPN extension really a VPN?</h2>
+<p>Often it is a proxy for that browser. Chrome gives extensions a <a href="https://developer.chrome.com/docs/extensions/reference/api/proxy" rel="noopener">proxy interface</a> for managing the browser's proxy settings, and its separate <a href="https://developer.chrome.com/docs/extensions/reference/api/vpnProvider" rel="noopener">VPN interface</a> works only on ChromeOS. The connection to the server may still be encrypted, but other apps on your computer are not covered.</p>
+<p>You can tell which kind you have in a minute:</p>
+<ol>
+<li>Turn the extension or app on and open the <a href="/">IP checker</a> in that browser. Note the address.</li>
+<li>Open the same page in a second browser, or run <code>curl https://ipcomet.com/api/ip</code> in a terminal.</li>
+<li>If both show the new address, more than one app is covered. That fits a VPN, but a system-wide proxy can look the same, so check whether a proxy is set in your system settings. If only the first browser changed, you have a proxy or a VPN limited to that browser.</li>
+</ol>
+
+<h2>Setting up a proxy or a VPN</h2>
+<p>Most systems keep the two in separate places. On an iPhone or a Pixel phone, the proxy setting in this table belongs to one Wi-Fi network, so it does not follow you to another.</p>
+<div class="tw"><table><tbody>
+<tr><th>System</th><th>Proxy</th><th>VPN</th></tr>
+<tr><td>Windows 11</td><td>Settings, Network &amp; internet, Proxy</td><td>Settings, Network &amp; internet, VPN, Add VPN</td></tr>
+<tr><td>Mac</td><td>System Settings, Network, choose a service, Details, Proxies</td><td>System Settings, Network, Action menu, Add VPN Configuration</td></tr>
+<tr><td>iPhone</td><td>Settings, Wi-Fi, the More Info button next to the network, HTTP Proxy</td><td>Usually added by the VPN company's app</td></tr>
+<tr><td>Android (Pixel)</td><td>Settings, Network &amp; internet, Internet, tap the network, Edit, Advanced options, Proxy</td><td>Settings, Network &amp; internet, VPN</td></tr>
+</tbody></table></div>
+<p>The Windows and Mac settings above are system settings, so every app that follows the system proxy uses them. To change the address of one browser only, use a browser or extension with its own proxy setting.</p>
+<p>Other Android phones may use different menu names. In Windows, a VPN connection has its own proxy setting, so a proxy you set for Wi-Fi does not carry over to it.</p>
+
+<h2>Checking that it works</h2>
+<p>For a proxy, paste its address into the <a href="/proxy-checker">proxy checker</a> to see whether it answers and which address it shows to websites. For a VPN, follow the steps in <a href="/learn/is-my-vpn-working">is my VPN working?</a>, which cover IPv6, WebRTC and DNS as well as the address.</p>
+<p>Both add a stop to the route, so either can slow you down. Run the <a href="/speed-test">speed test</a> with it on and off to see how much yours costs you.</p>
+<p>If a site still blocks you or keeps asking for captchas, look up the new address with the <a href="/reputation">IP reputation check</a>. VPN and proxy addresses often belong to hosting networks, which some sites treat with suspicion. For other ways to change what sites see, including Tor and iCloud Private Relay, read <a href="/learn/how-to-hide-your-ip-address">how to hide your IP address</a>.</p>
+
+<h2>Frequently asked questions</h2>
+<h3>Do you need a proxy if you have a VPN?</h3>
+<p>Usually not. A VPN normally changes your address for every app, unless split tunnelling is on. A proxy on top is useful when one program needs a different address from the rest of the device, or when a company network requires one.</p>
+<h3>Can you use a VPN and a proxy at the same time?</h3>
+<p>Yes. If the VPN covers the whole device, the app's connection to the proxy goes through the VPN tunnel first. The website sees the proxy's address, and the proxy sees the VPN server's address. The extra stop adds delay.</p>
+<h3>Does a proxy hide your IP address?</h3>
+<p>It hides it from websites for the app that uses the proxy, unless the proxy passes your address on in a header. The proxy operator always sees the address you connect from. Our guide to <a href="/learn/proxy-anonymity-levels">proxy anonymity levels</a> explains which proxies pass it on.</p>
+
+<h2>Sources and further reading</h2>
+<ul>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9110.html" rel="noopener">RFC 9110: HTTP Semantics (IETF)</a>, section 9.3.6 on CONNECT</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc1928.html" rel="noopener">RFC 1928: SOCKS Protocol Version 5 (IETF)</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8828.html" rel="noopener">RFC 8828: WebRTC IP Address Handling Requirements (IETF)</a></li>
+<li><a href="https://chromium.googlesource.com/chromium/src/+/HEAD/net/docs/proxy.md" rel="noopener">Chromium: Proxy support in Chrome</a></li>
+<li><a href="https://developer.chrome.com/docs/extensions/reference/api/proxy" rel="noopener">Chrome for Developers: chrome.proxy</a> and <a href="https://developer.chrome.com/docs/extensions/reference/api/vpnProvider" rel="noopener">chrome.vpnProvider</a></li>
+<li><a href="https://www.wireguard.com/" rel="noopener">WireGuard: how the protocol works</a></li>
+<li><a href="https://developer.android.com/develop/connectivity/vpn" rel="noopener">Android Developers: VPN</a></li>
+<li><a href="https://learn.microsoft.com/en-us/windows/security/operating-system-security/network-security/vpn/vpn-routing" rel="noopener">Microsoft Learn: VPN routing decisions</a></li>
+<li><a href="https://support.microsoft.com/en-us/windows/use-a-proxy-server-in-windows-03096c53-0554-4ffe-b6ab-8b1deee8dae1" rel="noopener">Microsoft Support: Use a proxy server in Windows</a> and <a href="https://support.microsoft.com/en-us/windows/connect-to-a-vpn-in-windows-3d29aeb1-f497-f6b7-7633-115722c1009c" rel="noopener">Connect to a VPN in Windows</a></li>
+<li><a href="https://support.apple.com/guide/mac-help/change-proxy-settings-on-mac-mchlp2591/mac" rel="noopener">Apple: Change proxy settings on Mac</a> and <a href="https://support.apple.com/guide/mac-help/set-up-a-vpn-connection-on-mac-mchlp2963/mac" rel="noopener">Set up a VPN connection on Mac</a></li>
+<li><a href="https://support.apple.com/guide/iphone/manage-wi-fi-settings-iphw5gjwl8k2/27/ios/27" rel="noopener">Apple: Manage Wi-Fi settings on iPhone</a></li>
+<li><a href="https://support.google.com/pixelphone/answer/9655181?hl=en" rel="noopener">Pixel Phone Help: Manage advanced network settings</a> and <a href="https://support.google.com/android/answer/9089766?hl=en" rel="noopener">Android Help: Connect to a VPN</a></li>
+<li><a href="https://www.cisa.gov/news-events/alerts/2017/03/16/https-interception-weakens-tls-security" rel="noopener">CISA: HTTPS Interception Weakens TLS Security (March 2017)</a></li>
+<li><a href="https://web.archive.org/web/20260926112952/https://www.ftc.gov/business-guidance/blog/2018/02/market-vpn-app" rel="noopener">Federal Trade Commission: In the market for a VPN app? (February 2018)</a></li>
+<li><a href="https://consumer.ftc.gov/articles/are-public-wi-fi-networks-safe-what-you-need-know" rel="noopener">Federal Trade Commission: Are public Wi-Fi networks safe? (February 2023)</a></li>
 </ul>
 `,
 };

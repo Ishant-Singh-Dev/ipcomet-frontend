@@ -518,6 +518,15 @@ export const ARTICLES: ArticleMeta[] = [
     tools: ["speed", "ip"],
     related: ["find-router-ip-address", "what-is-my-default-gateway", "find-printer-ip-address"],
   },
+  {
+    slug: "vpn-vs-proxy",
+    title: "VPN vs Proxy: What's the Difference and Which Do You Need?",
+    description: "A VPN encrypts traffic from your whole device, while a proxy only forwards one app's traffic. See what each one hides and which fits what you want to do.",
+    published: "2026-12-25",
+    readMin: 9,
+    tools: ["proxy-checker", "webrtc", "ip"],
+    related: ["how-to-hide-your-ip-address", "http-vs-socks5-proxy", "is-my-vpn-working", "proxy-anonymity-levels"],
+  },
 ];
 
 export const articleBySlug = (slug: string) => ARTICLES.find((a) => a.slug === slug);
